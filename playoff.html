@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Кубок Самарской федерации НХ — Плей-офф</title>
+<style>
+  :root{
+    --bg:#0e1116;--panel:#161b23;--panel2:#1c232d;--line:#2a3442;
+    --text:#e6edf3;--muted:#8d9bad;--accent:#58a6ff;
+    --gold:#e3b341;--silver:#a9b7c9;--bronze:#c98a5a;
+    --win:#3fb950;--draw:#d29922;--loss:#f85149;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+  header.top{position:sticky;top:0;z-index:20;background:rgba(14,17,22,.93);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  header.top .wrap{padding-top:14px;padding-bottom:12px}
+  h1{margin:0 0 4px;font-size:19px;font-weight:650;letter-spacing:.1px}
+  .meta{color:var(--muted);font-size:12.5px;display:flex;flex-wrap:wrap;gap:4px 14px}
+  .meta b{color:#c3cee0;font-weight:550}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+  .tabs:empty{display:none}
+  main{padding:18px 0 40px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 16px 18px;margin-bottom:16px}
+  .panel-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+  h2{margin:0;font-size:15px;font-weight:600;letter-spacing:.2px}
+  h2 .hint{color:var(--muted);font-weight:400;font-size:12.5px;margin-left:8px}
+  .btn{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:12.5px;cursor:pointer;font-family:inherit;transition:border-color .12s,background .12s,color .12s}
+  .btn:hover{border-color:#3d4c60}
+  .btn.primary{border-color:rgba(88,166,255,.5);color:#cfe4ff;background:rgba(88,166,255,.12)}
+
+  .podium{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+  .place{background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:11px 13px;display:flex;align-items:center;gap:11px}
+  .place .num{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;background:#232d3b;color:#c9d6e8;flex:0 0 auto}
+  .place .who{font-weight:600;font-size:14px;line-height:1.25}
+  .place .sub{display:block;color:var(--muted);font-size:11px;font-weight:400}
+  .place.p1{border-color:rgba(227,179,65,.55);background:rgba(227,179,65,.08)}
+  .place.p1 .num{background:var(--gold);color:#231a03}
+  .place.p2{border-color:rgba(169,183,201,.5);background:rgba(169,183,201,.07)}
+  .place.p2 .num{background:var(--silver);color:#1a2028}
+  .place.p3{border-color:rgba(201,138,90,.5);background:rgba(201,138,90,.08)}
+  .place.p3 .num{background:var(--bronze);color:#25150a}
+  .place.p56 .who{font-size:13.5px}
+
+  .bracket{display:grid;grid-template-columns:88px repeat(3,minmax(230px,1fr)) minmax(240px,1.12fr);gap:14px;align-items:stretch}
+  .lane-label{display:flex;align-items:center;justify-content:center;text-align:center;color:var(--muted);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;writing-mode:vertical-rl;transform:rotate(180deg);border-radius:10px;background:linear-gradient(180deg,rgba(88,166,255,.07),rgba(88,166,255,.01))}
+  .lane{display:flex;flex-direction:column;gap:12px;justify-content:center}
+  #wb1{grid-area:1/2}#wb2{grid-area:1/3}
+  #lb1{grid-area:2/2}#lb2{grid-area:2/3}#lb3{grid-area:2/4}
+  #gf{grid-area:1/5/3/6;align-self:center}
+  .wblabel{grid-area:1/1}.lblabel{grid-area:2/1}
+  .match{background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:9px 11px 10px;transition:border-color .15s}
+  .match:hover{border-color:#3d4c60}
+  .match .mrole{color:var(--muted);font-size:10.5px;text-transform:uppercase;letter-spacing:.5px;font-weight:600}
+  .match .mlabel{color:#71809a;font-size:11px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .match .mplayers{margin-top:7px;display:flex;flex-direction:column;gap:2px}
+  .pl{display:flex;align-items:center;gap:8px;padding:4px 6px;border-radius:7px;border-left:3px solid transparent;font-size:13.5px}
+  .pl .nm{flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#c5d2e2}
+  .pl .w{font-variant-numeric:tabular-nums;font-weight:700;color:#93a3b7;min-width:16px;text-align:right}
+  .pl.win{background:rgba(63,185,80,.10);border-left-color:var(--win)}
+  .pl.win .nm{color:#eaf3ff;font-weight:600}
+  .pl.win .w{color:var(--win)}
+  .games{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px}
+  .g{font-size:11px;font-variant-numeric:tabular-nums;padding:1px 5px;border-radius:5px;background:#141a22;color:#93a3b7}
+  .g.win{color:var(--win);background:rgba(63,185,80,.10)}
+  .g.loss{color:var(--loss);background:rgba(248,81,73,.10)}
+  .g.draw{color:var(--draw);background:rgba(210,153,34,.10)}
+  .mnone{color:var(--muted);font-size:12px;padding:10px 2px}
+
+  .note{color:var(--muted);font-size:12px;line-height:1.55;margin-top:12px}
+  .note b{color:#b7c5d8;font-weight:550}
+  footer{color:#5d6b7d;font-size:12px;line-height:1.6;padding-top:4px;overflow-wrap:anywhere}
+  .empty{color:var(--muted);padding:18px 4px;font-size:13.5px}
+
+  @media (max-width:1100px){
+    .bracket{display:flex;flex-direction:column;gap:12px}
+    .lane-label{writing-mode:horizontal-tb;transform:none;padding:6px 10px;justify-content:flex-start;background:var(--panel2);border:1px solid var(--line)}
+    .wblabel{order:0}#wb1,#wb2{order:1}.lblabel{order:2}#lb1,#lb2,#lb3{order:3}#gf{order:4}
+    .lane{width:100%}
+    .match{width:100%}
+  }
+  @media print{
+    body{background:#fff;color:#000}
+    header.top{position:static;background:none}
+    .panel,.match,.place{border-color:#ccc;background:#fff}
+    .pl.win{background:#eef7ef}
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <h1 id="title"></h1>
+    <div class="meta" id="meta"></div>
+    <div class="tabs" id="tabs"></div>
+  </div>
+</header>
+<main class="wrap">
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Итоговые места <span class="hint" id="placesHint"></span></h2>
+    </div>
+    <div class="podium" id="podium"></div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Сетка плей-офф <span class="hint" id="gridHint"></span></h2>
+    </div>
+    <div class="bracket" id="bracket"></div>
+    <div class="note">
+      <b>Как читать:</b> в карточке — серия двух игроков; справа от имени число побед в серии,
+      ниже — счёта по играм (от лица первого игрока). Зелёным подсвечен победитель серии.
+      Проигравшие в верхней сетке опускаются в нижнюю; победитель нижней встречается
+      с победителем верхней в гранд-финале.
+    </div>
+  </section>
+
+  <footer id="footer"></footer>
+</main>
+<script>
+const DATA = {"title":"Кубок Самарской федерации НХ — Плей-офф","html_title":"Кубок Самарской федерации НХ — Плей-офф","source":"sheet/data.xlsx","generated":"26.11.2026 20:17","leagues":[{"id":0,"sheet":"Вышка плей-офф","title":"Высшая лига","bestOf":3,"roles":{"WB1":[{"role":"WB1","roleTitle":"Верхняя сетка · 1/2 финала","short":"Пара 1 · 1 и 4 место","p1":"Гареев Руслан","p2":"Иван Титков","games":[[1,2],[6,1],[3,0],[1,2],[3,0]],"w1":3,"w2":2,"winner":"Гареев Руслан"},{"role":"WB1","roleTitle":"Верхняя сетка · 1/2 финала","short":"Пара 2 · 2 и 3 место","p1":"Михаил Верник","p2":"Андрей Чугуев","games":[[0,1],[1,2],[3,4]],"w1":0,"w2":3,"winner":"Андрей Чугуев"}],"WB2":[{"role":"WB2","roleTitle":"Верхняя сетка · финал","short":"Пара 3","p1":"Гареев Руслан","p2":"Андрей Чугуев","games":[[10,1],[4,3],[3,1]],"w1":3,"w2":0,"winner":"Гареев Руслан"}],"LB1":[{"role":"LB1","roleTitle":"Нижняя сетка · раунд 1","short":"5 место · Проигравший в паре 2","p1":"Антон Кульмяков","p2":"Михаил Верник","games":[[0,4],[0,3],[5,2],[0,5]],"w1":1,"w2":3,"winner":"Михаил Верник"},{"role":"LB1","roleTitle":"Нижняя сетка · раунд 1","short":"6 место · Проигравший в паре 1","p1":"Сергей Марочкин","p2":"Иван Титков","games":[[3,2],[2,5],[4,0],[6,4]],"w1":3,"w2":1,"winner":"Сергей Марочкин"}],"LB2":[{"role":"LB2","roleTitle":"Нижняя сетка · раунд 2","short":"","p1":"Михаил Верник","p2":"Сергей Марочкин","games":[[1,2],[1,3],[1,3]],"w1":0,"w2":3,"winner":"Сергей Марочкин"}],"LB3":[{"role":"LB3","roleTitle":"Нижняя сетка · финал","short":"Проигравший в паре 3","p1":"Андрей Чугуев","p2":"Сергей Марочкин","games":[[5,4],[4,1],[3,4],[2,1]],"w1":3,"w2":1,"winner":"Андрей Чугуев"}],"GF":[{"role":"GF","roleTitle":"Гранд-финал","short":"","p1":"Гареев Руслан","p2":"Андрей Чугуев","games":[[3,2],[5,3],[4,3]],"w1":3,"w2":0,"winner":"Гареев Руслан"}]},"places":{"1":"Гареев Руслан","2":"Андрей Чугуев","3":"Сергей Марочкин","4":"Михаил Верник","5-6":["Антон Кульмяков","Иван Титков"]},"count":8},{"id":1,"sheet":"Первая плей-офф","title":"Первая лига","bestOf":2,"roles":{"WB1":[{"role":"WB1","roleTitle":"Верхняя сетка · 1/2 финала","short":"Пара 1 · 1 и 4 место","p1":"Дмитрий Грачев","p2":"Захар Герасимов","games":[[4,3],[2,3],[1,2]],"w1":1,"w2":2,"winner":"Захар Герасимов"},{"role":"WB1","roleTitle":"Верхняя сетка · 1/2 финала","short":"Пара 2 · 2 и 3 место","p1":"Василиса Марочкина","p2":"Леонид Биктулов","games":[[8,0],[5,0]],"w1":2,"w2":0,"winner":"Василиса Марочкина"}],"WB2":[{"role":"WB2","roleTitle":"Верхняя сетка · финал","short":"Пара 3","p1":"Захар Герасимов","p2":"Василиса Марочкина","games":[[3,2],[2,0]],"w1":2,"w2":0,"winner":"Захар Герасимов"}],"LB1":[{"role":"LB1","roleTitle":"Нижняя сетка · раунд 1","short":"5 место · Проигравший в паре 2","p1":"Андрей Герасимов","p2":"Леонид Биктулов","games":[[4,2],[4,2]],"w1":2,"w2":0,"winner":"Андрей Герасимов"},{"role":"LB1","roleTitle":"Нижняя сетка · раунд 1","short":"6 место · Проигравший в паре 1","p1":"Елена Кольцова","p2":"Дмитрий Грачев","games":[[3,4],[0,6]],"w1":0,"w2":2,"winner":"Дмитрий Грачев"}],"LB2":[{"role":"LB2","roleTitle":"Нижняя сетка · раунд 2","short":"","p1":"Андрей Герасимов","p2":"Дмитрий Грачев","games":[[4,3],[2,1]],"w1":2,"w2":0,"winner":"Андрей Герасимов"}],"LB3":[{"role":"LB3","roleTitle":"Нижняя сетка · финал","short":"Проигравший в паре 3","p1":"Андрей Герасимов","p2":"Василиса Марочкина","games":[[0,1],[0,1]],"w1":0,"w2":2,"winner":"Василиса Марочкина"}],"GF":[{"role":"GF","roleTitle":"Гранд-финал","short":"","p1":"Захар Герасимов","p2":"Василиса Марочкина","games":[[3,2],[2,1]],"w1":2,"w2":0,"winner":"Захар Герасимов"}]},"places":{"1":"Захар Герасимов","2":"Василиса Марочкина","3":"Андрей Герасимов","4":"Дмитрий Грачев","5-6":["Леонид Биктулов","Елена Кольцова"]},"count":8}]};
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const state = { li: 0 };
+
+function readHash() {
+  const m = location.hash.match(/(?:^#|&)l=(\d+)/);
+  if (m) {
+    const v = +m[1];
+    if (v >= 1 && v <= DATA.leagues.length) return v - 1;
+  }
+  return 0;
+}
+function writeHash() {
+  try { history.replaceState(null, '', '#l=' + (state.li + 1)); } catch (e) {}
+}
+
+function renderHeader() {
+  $('title').textContent = DATA.title;
+  $('meta').innerHTML = [
+    `${DATA.leagues.length} лиги: ${DATA.leagues.map(L => esc(L.title)).join(' · ')}`,
+    `обновлено ${DATA.generated}`,
+    `<a href="${DATA.source}" target="_blank" rel="noopener">источник</a>`,
+  ].join('<span>·</span>');
+}
+
+function renderTabs() {
+  $('tabs').innerHTML = DATA.leagues.map((L, i) =>
+    `<button type="button" class="btn ${i === state.li ? 'primary' : ''}" data-i="${i}">${esc(L.title)}</button>`
+  ).join('');
+  $('tabs').querySelectorAll('.btn').forEach(b => b.addEventListener('click', () => {
+    state.li = +b.dataset.i;
+    render();
+  }));
+}
+
+function placeCard(num, who, cls, sub) {
+  return `<div class="place ${cls}"><span class="num">${num}</span>` +
+    `<span class="who">${esc(who || '—')}${sub ? `<span class="sub">${esc(sub)}</span>` : ''}</span></div>`;
+}
+
+function renderPodium(L) {
+  const p = L.places;
+  const fifth = (p['5-6'] || []).filter(Boolean);
+  const cards = [
+    placeCard('1', p['1'], 'p1', 'чемпион'),
+    placeCard('2', p['2'], 'p2', 'финалист'),
+    placeCard('3', p['3'], 'p3', ''),
+    placeCard('4', p['4'], '', ''),
+  ];
+  if (fifth.length) {
+    cards.push(`<div class="place p56"><span class="num">5–6</span><span class="who">${fifth.map(esc).join('<br>')}</span></div>`);
+  }
+  $('podium').innerHTML = cards.join('');
+  $('placesHint').textContent = 'по результатам сетки';
+}
+
+function gameChips(b) {
+  return b.games.map(([a, c]) => {
+    const cls = a > c ? 'win' : a < c ? 'loss' : 'draw';
+    return `<span class="g ${cls}">${a}:${c}</span>`;
+  }).join('');
+}
+
+function matchCard(b) {
+  const p1win = b.winner === b.p1, p2win = b.winner === b.p2;
+  const label = b.short || '';
+  return `<div class="match">
+    <div class="mrole">${esc(b.roleTitle)}</div>
+    ${label ? `<div class="mlabel" title="${esc(label)}">${esc(label)}</div>` : ''}
+    <div class="mplayers">
+      <div class="pl ${p1win ? 'win' : ''}"><span class="nm">${esc(b.p1)}</span><span class="w">${b.w1}</span></div>
+      <div class="pl ${p2win ? 'win' : ''}"><span class="nm">${esc(b.p2)}</span><span class="w">${b.w2}</span></div>
+    </div>
+    <div class="games">${gameChips(b)}</div>
+  </div>`;
+}
+
+function renderBracket(L) {
+  const R = L.roles;
+  const lane = items => (items && items.length ? items.map(matchCard).join('') : '<div class="mnone">нет матча</div>');
+  $('bracket').innerHTML =
+    `<div class="lane-label wblabel">Верхняя сетка</div>` +
+    `<div class="lane" id="wb1">${lane(R.WB1)}</div>` +
+    `<div class="lane" id="wb2">${lane(R.WB2)}</div>` +
+    `<div class="lane-label lblabel">Нижняя сетка</div>` +
+    `<div class="lane" id="lb1">${lane(R.LB1)}</div>` +
+    `<div class="lane" id="lb2">${lane(R.LB2)}</div>` +
+    `<div class="lane" id="lb3">${lane(R.LB3)}</div>` +
+    `<div class="lane" id="gf">${lane(R.GF)}</div>`;
+  $('gridHint').textContent = `серии до ${L.bestOf} побед · матчей ${L.count}`;
+}
+
+function renderFooter() {
+  const L = DATA.leagues[state.li];
+  $('footer').innerHTML =
+    `Лист «${esc(L.sheet)}» · матчей ${L.count} · серии до ${L.bestOf} побед. ` +
+    `Источник: <a href="${DATA.source}">${esc(DATA.source)}</a>. ` +
+    `Страница сгенерирована ${DATA.generated}.`;
+}
+
+function render() {
+  renderHeader();
+  renderTabs();
+  const L = DATA.leagues[state.li];
+  renderPodium(L);
+  renderBracket(L);
+  renderFooter();
+  writeHash();
+}
+
+window.addEventListener('hashchange', () => {
+  const i = readHash();
+  if (i !== state.li) { state.li = i; render(); }
+});
+state.li = readHash();
+render();
+</script>
+<a href="index.html" style="position:fixed;right:16px;bottom:16px;z-index:999;background:#1c232d;border:1px solid #2a3442;color:#cfe4ff;font:600 12.5px/1 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;padding:9px 13px;border-radius:999px;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.35);opacity:.92">← Все страницы</a>
+</body>
+</html>

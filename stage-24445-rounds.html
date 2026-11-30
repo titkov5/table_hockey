@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Кубок Самарской федерации НХ - Высшая лига — по турам</title>
+<style>
+  :root {
+    --bg:#0e1116; --panel:#161b23; --panel2:#1c232d; --line:#2a3442;
+    --text:#e6edf3; --muted:#8d9bad; --accent:#58a6ff;
+    --win:#3fb950; --draw:#d29922; --loss:#f85149;
+    --win-bg:rgba(63,185,80,.13); --draw-bg:rgba(210,153,34,.13); --loss-bg:rgba(248,81,73,.12);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+  header.top{position:sticky;top:0;z-index:20;background:rgba(14,17,22,.93);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  header.top .wrap{padding-top:14px;padding-bottom:12px}
+  h1{margin:0 0 4px;font-size:19px;font-weight:650;letter-spacing:.1px}
+  .meta{color:var(--muted);font-size:12.5px;display:flex;flex-wrap:wrap;gap:4px 14px}
+  .meta b{color:#c3cee0;font-weight:550}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+  .tabs:empty{display:none}
+  main{padding:18px 0 40px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 16px 18px;margin-bottom:16px}
+  .panel-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+  h2{margin:0;font-size:15px;font-weight:600;letter-spacing:.2px}
+  h2 .hint{color:var(--muted);font-weight:400;font-size:12.5px;margin-left:8px}
+  .btn{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:12.5px;cursor:pointer;transition:border-color .12s,background .12s,color .12s;font-family:inherit}
+  .btn:hover{border-color:#3d4c60}
+  .btn.primary{border-color:rgba(88,166,255,.5);color:#cfe4ff;background:rgba(88,166,255,.12)}
+  .btn:disabled{opacity:.35;cursor:default}
+  .controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .tour-nav{display:flex;align-items:center;gap:8px}
+  .tour-nav .val{font-variant-numeric:tabular-nums;font-weight:650;font-size:15px;min-width:112px}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:240px;max-width:100%;height:6px;border-radius:3px;background:linear-gradient(to right,var(--accent) 0%,var(--accent) var(--p,0%),#2a3442 var(--p,0%),#2a3442 100%);outline:none}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:#dbe9ff;border:2px solid var(--accent);cursor:pointer}
+  input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#dbe9ff;border:2px solid var(--accent);cursor:pointer}
+  .play{width:34px;height:34px;padding:0;display:inline-flex;align-items:center;justify-content:center;font-size:13px}
+  .legend{display:flex;gap:8px;flex-wrap:wrap}
+  .lg{display:inline-flex;align-items:center;gap:7px;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:5px 12px 5px 9px;font-size:12.5px;cursor:pointer;user-select:none;color:var(--text);font-family:inherit}
+  .lg .sw{width:11px;height:11px;border-radius:3px;flex:0 0 auto}
+  .lg.off{opacity:.42}
+  .lg:hover{border-color:#3d4c60}
+  .table-scroll{overflow-x:auto}
+  table.st{width:100%;font-size:13.5px;border-collapse:collapse}
+  table.st th,table.st td{padding:8px 9px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+  table.st th{color:var(--muted);font-weight:550;font-size:12px;text-transform:uppercase;letter-spacing:.4px}
+  table.st th.l,table.st td.l{text-align:left}
+  table.st td.name{font-weight:500}
+  table.st tbody tr:hover{background:rgba(255,255,255,.035)}
+  table.st td.place{font-weight:700;color:#c9d6e8;width:34px}
+  table.st td.pts{font-weight:700}
+  table.st td.diff-pos{color:var(--win)}
+  table.st td.diff-neg{color:var(--loss)}
+  .delta{font-size:12px;font-weight:600}
+  .delta.up{color:var(--win)}
+  .delta.down{color:var(--loss)}
+  .delta.same{color:#4a5768}
+  .dot{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:7px;vertical-align:1px}
+  .chart-box{position:relative;overflow-x:auto;overflow-y:hidden}
+  svg.chart{width:100%;height:auto;display:block;overflow:visible}
+  .chart-tip{position:absolute;top:0;left:0;pointer-events:none;background:#0b0f14;border:1px solid #334154;border-radius:10px;padding:8px 10px;font-size:12px;line-height:1.5;box-shadow:0 8px 24px rgba(0,0,0,.45);opacity:0;transition:opacity .1s;z-index:5;white-space:nowrap}
+  .chart-tip.show{opacity:1}
+  .chart-tip .tt{color:var(--muted);font-size:11.5px;margin-bottom:4px}
+  .chart-tip .row{display:flex;align-items:center;gap:8px;justify-content:space-between}
+  .chart-tip .row .nm{overflow:hidden;text-overflow:ellipsis;max-width:170px}
+  .chart-tip .row b{font-variant-numeric:tabular-nums}
+  .matches{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:8px}
+  .m{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:7px 10px;font-size:13px;display:flex;align-items:center;gap:8px}
+  .m .tno{color:var(--muted);font-size:11.5px;min-width:44px}
+  .m .sc{font-variant-numeric:tabular-nums;font-weight:650;min-width:46px;text-align:center}
+  .m .p1,.m .p2{flex:1 1 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .m .p1{text-align:right}
+  .m .win{color:#eaf3ff}
+  .m .lose{color:#93a3b7}
+  .m .pend{color:var(--muted)}
+  .empty{color:var(--muted);padding:18px 4px;font-size:13.5px}
+  footer{color:#5d6b7d;font-size:12px;line-height:1.6;padding-top:4px;overflow-wrap:anywhere}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#233046;border:1px solid #3a4d68;color:#dbe7f7;padding:9px 16px;border-radius:10px;font-size:13px;opacity:0;transition:opacity .18s,transform .18s;pointer-events:none;z-index:50}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  @media (max-width:640px){
+    svg.chart{min-width:620px}
+    h1{font-size:16px}
+    .panel{padding:13px 12px 15px}
+    table.st th,table.st td{padding:7px 6px}
+    .col-hide-sm{display:none}
+    input[type=range]{width:170px}
+  }
+  @media print{body{background:#fff;color:#000}header.top{position:static;background:none}.panel{border-color:#ccc}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <h1 id="title"></h1>
+    <div class="meta" id="meta"></div>
+    <div class="tabs" id="tabs"></div>
+  </div>
+</header>
+<main class="wrap">
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Тур <span class="hint" id="tourhint"></span></h2>
+      <div class="controls">
+        <div class="tour-nav">
+          <button class="btn" id="prevBtn" type="button" title="Предыдущий тур">←</button>
+          <span class="val" id="tourVal"></span>
+          <button class="btn" id="nextBtn" type="button" title="Следующий тур">→</button>
+          <button class="btn play" id="playBtn" type="button" title="Проиграть туры">▶</button>
+        </div>
+      </div>
+    </div>
+    <input type="range" id="slider" min="1" max="1" step="1" value="1">
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Таблица <span class="hint" id="tablehint"></span></h2>
+    </div>
+    <div class="table-scroll" id="table"></div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Позиции по турам <span class="hint">клик по имени — скрыть/показать линию</span></h2>
+      <div class="controls">
+        <button class="btn" id="allBtn" type="button">Все линии</button>
+        <button class="btn" id="noneBtn" type="button">Скрыть все</button>
+      </div>
+    </div>
+    <div class="legend" id="legend"></div>
+    <div class="chart-box" id="chartBox" style="margin-top:10px">
+      <div class="chart-tip" id="tip"></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Матчи тура <span class="hint" id="matchhint"></span></h2>
+    </div>
+    <div class="matches" id="matches"></div>
+  </section>
+
+  <footer id="footer"></footer>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+const DATA = {"title":"Кубок Самарской федерации НХ - Высшая лига","html_title":"Кубок Самарской федерации НХ - Высшая лига — по турам","source":"https://th.sportscorpion.com/rus/tournament/stage/24445/matches/","generated":"26.11.2026 19:58","key":"/rus/tournament/stage/24445/matches/","groups":[{"name":"Группа 1","players":["Руслан Гареев","Михаил Верник","Андрей Чугуев","Иван Титков","Антон Кульмяков","Сергей Марочкин","Александр Раскоша","Иван Кольцов"],"tours":[1,2,3,4,5,6,7],"matches":[{"tour":1,"p1":5,"p2":3,"g1":2,"g2":4,"table":1},{"tour":1,"p1":1,"p2":7,"g1":5,"g2":2,"table":2},{"tour":1,"p1":6,"p2":4,"g1":1,"g2":4,"table":3},{"tour":1,"p1":0,"p2":2,"g1":2,"g2":4,"table":4},{"tour":2,"p1":0,"p2":7,"g1":4,"g2":0,"table":1},{"tour":2,"p1":5,"p2":4,"g1":0,"g2":5,"table":2},{"tour":2,"p1":1,"p2":2,"g1":6,"g2":4,"table":3},{"tour":2,"p1":6,"p2":3,"g1":2,"g2":5,"table":4},{"tour":3,"p1":7,"p2":4,"g1":0,"g2":3,"table":1},{"tour":3,"p1":1,"p2":0,"g1":2,"g2":5,"table":2},{"tour":3,"p1":5,"p2":6,"g1":5,"g2":2,"table":3},{"tour":3,"p1":2,"p2":3,"g1":5,"g2":2,"table":4},{"tour":4,"p1":4,"p2":2,"g1":2,"g2":1,"table":1},{"tour":4,"p1":7,"p2":3,"g1":0,"g2":10,"table":2},{"tour":4,"p1":0,"p2":6,"g1":6,"g2":2,"table":3},{"tour":4,"p1":1,"p2":5,"g1":6,"g2":1,"table":4},{"tour":5,"p1":4,"p2":0,"g1":0,"g2":4,"table":1},{"tour":5,"p1":7,"p2":6,"g1":3,"g2":3,"table":2},{"tour":5,"p1":3,"p2":1,"g1":2,"g2":4,"table":3},{"tour":5,"p1":2,"p2":5,"g1":3,"g2":5,"table":4},{"tour":6,"p1":3,"p2":0,"g1":0,"g2":4,"table":1},{"tour":6,"p1":2,"p2":6,"g1":4,"g2":1,"table":2},{"tour":6,"p1":4,"p2":1,"g1":0,"g2":2,"table":3},{"tour":6,"p1":7,"p2":5,"g1":1,"g2":7,"table":4},{"tour":7,"p1":6,"p2":1,"g1":3,"g2":4,"table":1},{"tour":7,"p1":0,"p2":5,"g1":5,"g2":2,"table":2},{"tour":7,"p1":2,"p2":7,"g1":5,"g2":1,"table":3},{"tour":7,"p1":3,"p2":4,"g1":4,"g2":2,"table":4}]}]};
+const GROUPS = DATA.groups;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const NS = 'http://www.w3.org/2000/svg';
+const PALETTE = ['#58a6ff','#f0883e','#3fb950','#f85149','#bc8cff','#d29922','#39c5cf','#ff7b72','#a5d6ff','#7ee787','#ffa657','#d2a8ff','#56d364','#ff9bce','#79c0ff','#e3b341'];
+
+const COLOR = GROUPS.map(g => {
+  const last = g.tours[g.tours.length - 1];
+  const snaps = snapshots(g);
+  const finalOrder = snaps[snaps.length - 1].order;
+  const m = {};
+  finalOrder.forEach((n, i) => { m[n] = PALETTE[i % PALETTE.length]; });
+  return m;
+});
+
+const state = {
+  gi: 0,
+  tourIdx: null,   // по умолчанию — последний тур (финальная таблица)
+  visible: GROUPS.map(g => new Set(g.players)),
+  playing: null,
+};
+
+/* ---------------- расчёты ---------------- */
+function statsUpTo(g, upto) {
+  const names = g.players;
+  const st = {};
+  for (const n of names) st[n] = { g: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0 };
+  for (const m of g.matches) {
+    if (m.tour > upto || m.g1 === null) continue;
+    const a = names[m.p1], b = names[m.p2], g1 = m.g1, g2 = m.g2;
+    st[a].g++; st[b].g++;
+    st[a].gf += g1; st[a].ga += g2;
+    st[b].gf += g2; st[b].ga += g1;
+    if (g1 > g2) { st[a].w++; st[b].l++; st[a].pts += 2; }
+    else if (g1 < g2) { st[b].w++; st[a].l++; st[b].pts += 2; }
+    else { st[a].d++; st[b].d++; st[a].pts++; st[b].pts++; }
+  }
+  return st;
+}
+
+function h2hStats(g, groupNames, upto) {
+  const names = g.players;
+  const sel = new Set(groupNames);
+  const t = {};
+  for (const n of groupNames) t[n] = { pts: 0, gf: 0, ga: 0 };
+  for (const m of g.matches) {
+    if (m.tour > upto || m.g1 === null) continue;
+    const a = names[m.p1], b = names[m.p2];
+    if (!sel.has(a) || !sel.has(b)) continue;
+    t[a].gf += m.g1; t[a].ga += m.g2;
+    t[b].gf += m.g2; t[b].ga += m.g1;
+    if (m.g1 > m.g2) t[a].pts += 2;
+    else if (m.g1 < m.g2) t[b].pts += 2;
+    else { t[a].pts++; t[b].pts++; }
+  }
+  return t;
+}
+
+/* очки -> личные встречи -> разница -> забитые -> имя */
+function rankOrder(g, st, upto) {
+  const names = g.players;
+  const byPts = new Map();
+  for (const n of names) {
+    if (!byPts.has(st[n].pts)) byPts.set(st[n].pts, []);
+    byPts.get(st[n].pts).push(n);
+  }
+  const order = [];
+  for (const pts of [...byPts.keys()].sort((a, b) => b - a)) {
+    const grp = byPts.get(pts);
+    if (grp.length === 1) { order.push(grp[0]); continue; }
+    const h = h2hStats(g, grp, upto);
+    grp.sort((a, b) =>
+      (h[b].pts - h[a].pts) ||
+      ((h[b].gf - h[b].ga) - (h[a].gf - h[a].ga)) ||
+      (h[b].gf - h[a].gf) ||
+      ((st[b].gf - st[b].ga) - (st[a].gf - st[a].ga)) ||
+      (st[b].gf - st[a].gf) ||
+      a.localeCompare(b, 'ru'));
+    order.push(...grp);
+  }
+  return order;
+}
+
+function snapshots(g) {
+  if (g.__snaps) return g.__snaps;
+  const snaps = [];
+  for (const tour of g.tours) {
+    const st = statsUpTo(g, tour);
+    const order = rankOrder(g, st, tour);
+    const pos = {};
+    order.forEach((n, i) => { pos[n] = i + 1; });
+    snaps.push({ tour, order, pos, stats: st });
+  }
+  g.__snaps = snaps;
+  return snaps;
+}
+
+/* ---------------- состояние / ссылки ---------------- */
+function readHash() {
+  const gm = location.hash.match(/(?:^#|&)g=(\d+)/);
+  const tm = location.hash.match(/(?:^#|&)t=(\d+)/);
+  let gi = 0, t = null;
+  if (gm) { const v = +gm[1]; if (v >= 1 && v <= GROUPS.length) gi = v - 1; }
+  if (tm) t = +tm[1];
+  return { gi, t };
+}
+function storeKey() { return 'scorpion-rounds:' + DATA.key; }
+function readStorage() {
+  try { return JSON.parse(localStorage.getItem(storeKey()) || 'null'); } catch (e) { return null; }
+}
+function writeState() {
+  const g = GROUPS[state.gi];
+  const tour = g.tours[state.tourIdx];
+  const hash = '#g=' + (state.gi + 1) + '&t=' + tour;
+  try { history.replaceState(null, '', hash); } catch (e) {}
+  try {
+    localStorage.setItem(storeKey(), JSON.stringify({
+      gi: state.gi, tour,
+      vis: state.visible.map(s => [...s]),
+    }));
+  } catch (e) {}
+}
+(function restore() {
+  const st = readStorage();
+  if (st) {
+    if (Number.isInteger(st.gi) && st.gi >= 0 && st.gi < GROUPS.length) state.gi = st.gi;
+    if (Array.isArray(st.vis)) st.vis.forEach((arr, i) => {
+      if (i >= GROUPS.length || !Array.isArray(arr)) return;
+      const g = GROUPS[i];
+      const set = new Set(arr.filter(n => g.players.includes(n)));
+      if (set.size) state.visible[i] = set;
+    });
+  }
+  const h = readHash();
+  if (h.gi !== state.gi) state.gi = h.gi;
+  if (h.t !== null) {
+    const g = GROUPS[state.gi];
+    const k = g.tours.indexOf(h.t);
+    if (k >= 0) state.tourIdx = k;
+  } else if (st && Number.isInteger(st.tour)) {
+    const k = GROUPS[state.gi].tours.indexOf(st.tour);
+    if (k >= 0) state.tourIdx = k;
+  }
+  const g = GROUPS[state.gi];
+  if (state.tourIdx === null || state.tourIdx < 0 || state.tourIdx >= g.tours.length) {
+    state.tourIdx = g.tours.length - 1;   // по умолчанию показываем итог
+  }
+})();
+
+/* ---------------- отрисовка ---------------- */
+function fmtHi(n) {
+  return n > 0 ? '+' + n : String(n);
+}
+
+function renderHeader() {
+  $('title').textContent = DATA.title;
+  const g = GROUPS[state.gi];
+  $('meta').innerHTML = [
+    `<b>${esc(g.name)}</b>`,
+    `${g.players.length} игроков`,
+    `${g.tours.length} туров`,
+    `обновлено ${DATA.generated}`,
+    `<a href="${DATA.source}" target="_blank" rel="noopener">источник</a>`,
+  ].join('<span>·</span>');
+}
+
+function renderTabs() {
+  const box = $('tabs');
+  if (GROUPS.length < 2) { box.innerHTML = ''; return; }
+  box.innerHTML = GROUPS.map((g, i) =>
+    `<button type="button" class="btn ${i === state.gi ? 'primary' : ''}" data-g="${i}">${esc(g.name)}</button>`
+  ).join('');
+  box.querySelectorAll('.btn').forEach(b => b.addEventListener('click', () => {
+    state.gi = +b.dataset.g;
+    state.tourIdx = Math.min(state.tourIdx, GROUPS[state.gi].tours.length - 1);
+    update();
+  }));
+}
+
+function renderControls() {
+  const g = GROUPS[state.gi];
+  const n = g.tours.length;
+  const slider = $('slider');
+  slider.max = n;
+  slider.value = state.tourIdx + 1;
+  slider.style.setProperty('--p', ((state.tourIdx) / Math.max(1, n - 1) * 100) + '%');
+  $('tourVal').textContent = `Тур ${g.tours[state.tourIdx]} из ${n}`;
+  $('prevBtn').disabled = state.tourIdx === 0;
+  $('nextBtn').disabled = state.tourIdx === n - 1;
+  $('playBtn').textContent = state.playing ? '⏸' : '▶';
+  $('tourhint').textContent = `таблица на момент после ${g.tours[state.tourIdx]} тура`;
+}
+
+function renderLegend() {
+  const g = GROUPS[state.gi];
+  const vis = state.visible[state.gi];
+  const finalOrder = snapshots(g)[snapshots(g).length - 1].order;
+  $('legend').innerHTML = finalOrder.map(n => {
+    const on = vis.has(n);
+    return `<button type="button" class="lg ${on ? '' : 'off'}" data-name="${esc(n)}" aria-pressed="${on}">` +
+      `<span class="sw" style="background:${COLOR[state.gi][n]}"></span>${esc(n)}</button>`;
+  }).join('');
+  $('legend').querySelectorAll('.lg').forEach(el => el.addEventListener('click', () => {
+    const name = el.dataset.name;
+    if (vis.has(name)) vis.delete(name); else vis.add(name);
+    renderLegend();
+    renderChart();
+    writeState();
+  }));
+}
+
+function renderTable() {
+  const g = GROUPS[state.gi];
+  const snaps = snapshots(g);
+  const snap = snaps[state.tourIdx];
+  const prev = state.tourIdx > 0 ? snaps[state.tourIdx - 1] : null;
+  const head = `<thead><tr>
+    <th>#</th><th title="Изменение позиции за тур">Δ</th><th class="l">Игрок</th>
+    <th title="Игры">И</th><th title="Победы">В</th><th title="Ничьи">Н</th>
+    <th title="Поражения">П</th><th class="col-hide-sm" title="Забитые : пропущенные">Шайбы</th>
+    <th title="Разница шайб">РШ</th><th>Очки</th></tr></thead>`;
+  const body = snap.order.map((name, i) => {
+    const s = snap.stats[name];
+    const diff = s.gf - s.ga;
+    const d = prev ? (prev.pos[name] - snap.pos[name]) : 0;
+    const dcls = d > 0 ? 'up' : d < 0 ? 'down' : 'same';
+    const dtext = d === 0 ? '—' : (d > 0 ? '▲' + d : '▼' + (-d));
+    return `<tr>
+      <td class="place">${i + 1}</td>
+      <td><span class="delta ${dcls}">${dtext}</span></td>
+      <td class="l name"><span class="dot" style="background:${COLOR[state.gi][name]}"></span>${esc(name)}</td>
+      <td>${s.g}</td><td>${s.w}</td><td>${s.d}</td><td>${s.l}</td>
+      <td class="col-hide-sm">${s.gf}:${s.ga}</td>
+      <td class="${diff > 0 ? 'diff-pos' : diff < 0 ? 'diff-neg' : ''}">${diff > 0 ? '+' + diff : diff}</td>
+      <td class="pts">${s.pts}</td>
+    </tr>`;
+  }).join('');
+  $('table').innerHTML = `<table class="st">${head}<tbody>${body}</tbody></table>`;
+  const played = snap.order.reduce((a, n) => a + snap.stats[n].g, 0) / 2;
+  $('tablehint').textContent = `${played} из ${g.matches.length} матчей сыграно`;
+}
+
+function renderMatches() {
+  const g = GROUPS[state.gi];
+  const tour = g.tours[state.tourIdx];
+  const list = g.matches.filter(m => m.tour === tour)
+    .sort((a, b) => (a.table || 0) - (b.table || 0));
+  if (!list.length) {
+    $('matches').innerHTML = '<div class="empty">В этом туре нет матчей.</div>';
+    return;
+  }
+  $('matches').innerHTML = list.map(m => {
+    const a = g.players[m.p1], b = g.players[m.p2];
+    const done = m.g1 !== null;
+    let aCls = '', bCls = '', score = '— : —';
+    if (done) {
+      score = m.g1 + ' : ' + m.g2;
+      const aw = m.g1 > m.g2, bw = m.g2 > m.g1;
+      aCls = aw ? 'win' : (bw ? 'lose' : '');
+      bCls = bw ? 'win' : (aw ? 'lose' : '');
+    }
+    return `<div class="m">
+      <span class="tno">Стол ${m.table ?? '—'}</span>
+      <span class="p1 ${aCls}">${esc(a)}</span>
+      <span class="sc ${done ? '' : 'pend'}">${score}</span>
+      <span class="p2 ${bCls}">${esc(b)}</span>
+    </div>`;
+  }).join('');
+}
+
+/* ---------------- график ---------------- */
+const CHART_W = 880, CHART_H = 380;
+const PAD = { l: 34, r: 16, t: 16, b: 30 };
+
+function svgEl(tag, attrs) {
+  const el = document.createElementNS(NS, tag);
+  for (const k in attrs) el.setAttribute(k, attrs[k]);
+  return el;
+}
+
+function chartGeom() {
+  const g = GROUPS[state.gi];
+  const snaps = snapshots(g);
+  const n = g.players.length, r = snaps.length;
+  const x = i => r > 1 ? PAD.l + i * (CHART_W - PAD.l - PAD.r) / (r - 1) : (CHART_W - PAD.l - PAD.r) / 2 + PAD.l;
+  const y = p => n > 1 ? PAD.t + (p - 1) * (CHART_H - PAD.t - PAD.b) / (n - 1) : (CHART_H - PAD.t - PAD.b) / 2 + PAD.t;
+  return { g, snaps, n, r, x, y };
+}
+
+let chartState = null;
+
+function renderChart() {
+  const box = $('chartBox');
+  box.querySelectorAll('svg').forEach(el => el.remove());
+  const { g, snaps, n, r, x, y } = chartGeom();
+  const svg = svgEl('svg', { class: 'chart', viewBox: `0 0 ${CHART_W} ${CHART_H}`, role: 'img' });
+  const vis = state.visible[state.gi];
+
+  // подпись оси
+  const cap = svgEl('text', {
+    x: 11, y: (PAD.t + CHART_H - PAD.b) / 2, fill: '#7f8ea3', 'font-size': 11,
+    'text-anchor': 'middle', transform: `rotate(-90 11 ${(PAD.t + CHART_H - PAD.b) / 2})`,
+  });
+  cap.textContent = 'место';
+  svg.appendChild(cap);
+
+  // сетка по позициям
+  for (let p = 1; p <= n; p++) {
+    svg.appendChild(svgEl('line', { x1: PAD.l, y1: y(p), x2: CHART_W - PAD.r, y2: y(p), stroke: '#222b37', 'stroke-width': 1 }));
+    const t = svgEl('text', { x: PAD.l - 8, y: y(p) + 4, fill: '#7f8ea3', 'font-size': 11, 'text-anchor': 'end' });
+    t.textContent = p;
+    svg.appendChild(t);
+  }
+  // вертикали по турам + подписи
+  snaps.forEach((s, i) => {
+    svg.appendChild(svgEl('line', { x1: x(i), y1: PAD.t, x2: x(i), y2: CHART_H - PAD.b, stroke: '#1c232d', 'stroke-width': 1 }));
+    if (r <= 16 || i % Math.ceil(r / 14) === 0 || i === r - 1) {
+      const t = svgEl('text', { x: x(i), y: CHART_H - PAD.b + 16, fill: '#7f8ea3', 'font-size': 11, 'text-anchor': 'middle' });
+      t.textContent = s.tour;
+      svg.appendChild(t);
+    }
+  });
+
+  // подсветка выбранного тура
+  const selX = x(state.tourIdx);
+  svg.appendChild(svgEl('line', { x1: selX, y1: PAD.t, x2: selX, y2: CHART_H - PAD.b, stroke: '#58a6ff', 'stroke-dasharray': '4 5', 'stroke-width': 1.2, opacity: .55 }));
+
+  // линии
+  const order = snaps[snaps.length - 1].order;
+  for (const name of order) {
+    if (!vis.has(name)) continue;
+    const color = COLOR[state.gi][name];
+    const pts = snaps.map((s, i) => `${x(i)},${y(s.pos[name])}`).join(' ');
+    svg.appendChild(svgEl('polyline', {
+      points: pts, fill: 'none', stroke: color, 'stroke-width': 2,
+      'stroke-linejoin': 'round', 'stroke-linecap': 'round', opacity: .95,
+    }));
+    snaps.forEach((s, i) => {
+      const sel = i === state.tourIdx;
+      svg.appendChild(svgEl('circle', {
+        cx: x(i), cy: y(s.pos[name]), r: sel ? 4.4 : 2.9, fill: color,
+        stroke: sel ? '#0e1116' : 'none', 'stroke-width': sel ? 1.6 : 0,
+        'data-p': name, 'data-i': i,
+      }));
+    });
+  }
+
+  // слой подсказки
+  const hover = svgEl('g', { id: 'hoverLayer' });
+  svg.appendChild(hover);
+
+  // перехват мыши
+  const over = svgEl('rect', {
+    x: PAD.l, y: PAD.t, width: CHART_W - PAD.l - PAD.r, height: CHART_H - PAD.t - PAD.b,
+    fill: 'transparent', style: 'cursor:crosshair',
+  });
+  svg.appendChild(over);
+
+  const tip = $('tip');
+  over.addEventListener('mousemove', ev => {
+    const rect = svg.getBoundingClientRect();
+    const sx = (ev.clientX - rect.left) / rect.width * CHART_W;
+    let i = r > 1 ? Math.round((sx - PAD.l) / ((CHART_W - PAD.l - PAD.r) / (r - 1))) : 0;
+    i = Math.max(0, Math.min(r - 1, i));
+    const s = snaps[i];
+    hover.innerHTML = '';
+    hover.appendChild(svgEl('line', {
+      x1: x(i), y1: PAD.t, x2: x(i), y2: CHART_H - PAD.b,
+      stroke: '#8d9bad', 'stroke-width': 1, 'stroke-dasharray': '3 4', opacity: .6,
+    }));
+    const shown = s.order.filter(nm => vis.has(nm));
+    shown.forEach(nm => {
+      hover.appendChild(svgEl('circle', {
+        cx: x(i), cy: y(s.pos[nm]), r: 4.6, fill: 'none',
+        stroke: COLOR[state.gi][nm], 'stroke-width': 2,
+      }));
+    });
+    const rows = shown.map(nm => {
+      const st = s.stats[nm];
+      return `<div class="row"><span class="nm"><span class="dot" style="background:${COLOR[state.gi][nm]}"></span>${esc(nm)}</span>` +
+        `<b>${s.pos[nm]} место · ${st.pts} очк.</b></div>`;
+    }).join('');
+    tip.innerHTML = `<div class="tt">После тура ${s.tour}</div>` + rows;
+    tip.classList.add('show');
+    const boxRect = box.getBoundingClientRect();
+    let left = ev.clientX - boxRect.left + box.scrollLeft + 14;
+    let top = ev.clientY - boxRect.top + box.scrollTop + 12;
+    const maxLeft = box.scrollLeft + box.clientWidth;
+    if (left + tip.offsetWidth > maxLeft - 4) left = ev.clientX - boxRect.left + box.scrollLeft - tip.offsetWidth - 14;
+    const maxTop = box.scrollTop + box.clientHeight;
+    if (top + tip.offsetHeight > maxTop) top = maxTop - tip.offsetHeight - 4;
+    tip.style.left = Math.max(2, left) + 'px';
+    tip.style.top = Math.max(2, top) + 'px';
+  });
+  over.addEventListener('mouseleave', () => {
+    hover.innerHTML = '';
+    tip.classList.remove('show');
+  });
+
+  box.appendChild(svg);
+  chartState = { svg, hover, x, y, snaps, vis };
+}
+
+function renderFooter() {
+  const g = GROUPS[state.gi];
+  $('footer').innerHTML =
+    `Позиция считается после каждого тура: очки (победа 2, ничья 1, поражение 0) → личные встречи → разница шайб → забитые. ` +
+    `Сыграно матчей: ${g.matches.filter(m => m.g1 !== null).length} из ${g.matches.length}. ` +
+    `Файл сгенерирован ${DATA.generated} из <a href="${DATA.source}">${esc(DATA.source)}</a>. ` +
+    `Выбор тура и линий запоминается в адресе и браузере.`;
+}
+
+/* ---------------- обновление ---------------- */
+function update() {
+  renderHeader();
+  renderTabs();
+  renderControls();
+  renderLegend();
+  renderTable();
+  renderMatches();
+  renderChart();
+  renderFooter();
+  writeState();
+}
+
+function setTour(idx) {
+  const n = GROUPS[state.gi].tours.length;
+  state.tourIdx = Math.max(0, Math.min(n - 1, idx));
+  update();
+}
+
+$('slider').addEventListener('input', e => setTour(+e.target.value - 1));
+$('prevBtn').addEventListener('click', () => setTour(state.tourIdx - 1));
+$('nextBtn').addEventListener('click', () => setTour(state.tourIdx + 1));
+$('playBtn').addEventListener('click', () => {
+  if (state.playing) {
+    clearInterval(state.playing); state.playing = null;
+    $('playBtn').textContent = '▶';
+    return;
+  }
+  if (state.tourIdx >= GROUPS[state.gi].tours.length - 1) state.tourIdx = 0;
+  state.playing = setInterval(() => {
+    if (state.tourIdx >= GROUPS[state.gi].tours.length - 1) {
+      clearInterval(state.playing); state.playing = null;
+      $('playBtn').textContent = '▶';
+      return;
+    }
+    setTour(state.tourIdx + 1);
+  }, 1100);
+  $('playBtn').textContent = '⏸';
+});
+$('allBtn').addEventListener('click', () => {
+  state.visible[state.gi] = new Set(GROUPS[state.gi].players);
+  renderLegend(); renderChart(); writeState();
+});
+$('noneBtn').addEventListener('click', () => {
+  state.visible[state.gi] = new Set();
+  renderLegend(); renderChart(); writeState();
+});
+window.addEventListener('hashchange', () => {
+  const h = readHash();
+  if (h.gi !== state.gi) { state.gi = h.gi; }
+  if (h.t !== null) {
+    const k = GROUPS[state.gi].tours.indexOf(h.t);
+    if (k >= 0) state.tourIdx = k;
+  }
+  update();
+});
+window.addEventListener('resize', () => renderChart());
+
+update();
+</script>
+<a href="index.html" style="position:fixed;right:16px;bottom:16px;z-index:999;background:#1c232d;border:1px solid #2a3442;color:#cfe4ff;font:600 12.5px/1 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;padding:9px 13px;border-radius:999px;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.35);opacity:.92">← Все страницы</a>
+</body>
+</html>
