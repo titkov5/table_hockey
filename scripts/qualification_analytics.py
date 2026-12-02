@@ -367,8 +367,9 @@ def analyze(data):
         matrix[i][j] = [m["g1"], m["g2"]]
         matrix[j][i] = [m["g2"], m["g1"]]
 
-    # гонка по турам
+    # гонка по турам + таблица на каждый тур
     race = None
+    tour_tables = []
     if tours:
         series = []
         for t in tours:
@@ -376,6 +377,14 @@ def analyze(data):
             o = rank_order(players, s, matches, upto=t)
             pos = {n: i + 1 for i, n in enumerate(o)}
             series.append(pos)
+            rows = []
+            for i, n in enumerate(o):
+                st_ = s[n]
+                rows.append({"name": n, "place": i + 1, "g": st_["g"], "w": st_["w"],
+                             "d": st_["d"], "l": st_["l"], "gf": st_["gf"], "ga": st_["ga"],
+                             "diff": st_["gf"] - st_["ga"], "pts": st_["pts"]})
+            played = sum(x["g"] for x in s.values()) // 2
+            tour_tables.append({"tour": t, "rows": rows, "played": played})
         race = {"tours": tours, "order": order,
                 "pos": {n: [series[k][n] for k in range(len(tours))] for n in order}}
 
@@ -383,6 +392,7 @@ def analyze(data):
         "players": plist, "kpi": kpi, "records": records,
         "matrix": {"order": order, "cells": matrix},
         "race": race,
+        "tourTables": tour_tables,
         "bt": [{"name": p["name"], "strength": p["strength"], "expPlace": p["seedExp"],
                 "place": p["place"], "gamesW": p["w"], "gamesP": p["g"],
                 "pts": p["pts"], "expPts": p["expPts"], "ptsDelta": p["ptsDelta"]}
@@ -490,6 +500,17 @@ TEMPLATE = r"""<!DOCTYPE html>
   .tag.v{background:rgba(227,179,65,.15);color:var(--gold)}
   .tag.p{background:rgba(88,166,255,.13);color:#a9c9ff}
 
+  /* выбор тура */
+  input[type=range]{-webkit-appearance:none;appearance:none;width:300px;max-width:100%;height:6px;
+    border-radius:3px;background:linear-gradient(to right,var(--accent) 0%,var(--accent) var(--p,0%),
+    #2a3442 var(--p,0%),#2a3442 100%);outline:none;margin:2px 0 14px}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;
+    background:#dbe9ff;border:2px solid var(--accent);cursor:pointer}
+  input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;
+    background:#dbe9ff;border:2px solid var(--accent);cursor:pointer}
+  .tour-val{font-variant-numeric:tabular-nums;font-weight:650;font-size:14px;min-width:126px;text-align:center}
+  .btn:disabled{opacity:.35;cursor:default}
+
   /* карта матчей */
   .mm{display:grid;gap:3px;min-width:760px;font-size:11.5px}
   .mm .hdr,.mm .rowlbl{color:var(--muted);display:flex;align-items:center;justify-content:center;min-height:26px;font-size:10.5px}
@@ -573,6 +594,19 @@ TEMPLATE = r"""<!DOCTYPE html>
     <div class="note">Строки и столбцы — в порядке итоговых мест. Зелёный — победа игрока строки, жёлтый — ничья, красный — поражение.</div>
   </section>
 
+  <section class="panel" id="tourPanel">
+    <div class="panel-head">
+      <h2>Таблица после тура <span class="hint" id="tourHint"></span></h2>
+      <div class="controls">
+        <button class="btn" id="prevTour" type="button" title="Предыдущий тур">←</button>
+        <span class="tour-val" id="tourVal"></span>
+        <button class="btn" id="nextTour" type="button" title="Следующий тур">→</button>
+      </div>
+    </div>
+    <input type="range" id="tourSlider" min="1" max="1" step="1" value="1">
+    <div class="table-scroll" id="tourTable"></div>
+  </section>
+
   <section class="panel" id="racePanel">
     <div class="panel-head">
       <h2>Гонка по турам <span class="hint" id="raceHint"></span></h2>
@@ -616,9 +650,26 @@ const PALETTE = ['#58a6ff','#f0883e','#3fb950','#f85149','#bc8cff','#d29922','#3
   '#a5d6ff','#7ee787','#ffa657','#d2a8ff','#56d364','#ff9bce','#79c0ff','#e3b341'];
 const COLOR = {};
 DATA.players.forEach((p, i) => { COLOR[p.name] = PALETTE[i % PALETTE.length]; });
+function findTourIdx(t) {
+  if (!DATA.tourTables) return -1;
+  return DATA.tourTables.findIndex(x => x.tour === t);
+}
 const state = {
   visible: new Set((DATA.split && DATA.split.top ? DATA.split.top : DATA.players).map(p => p.name)),
+  tourSel: DATA.tourTables ? DATA.tourTables.length - 1 : 0,
+  get tour() { return DATA.tourTables ? DATA.tourTables[this.tourSel].tour : null; },
 };
+(function initTourFromHash() {
+  if (!DATA.tourTables) return;
+  const m = location.hash.match(/(?:^#|&)t=(\d+)/);
+  if (!m) return;
+  const i = findTourIdx(+m[1]);
+  if (i >= 0) state.tourSel = i;
+})();
+function writeTourHash() {
+  if (!DATA.tourTables) return;
+  try { history.replaceState(null, '', '#t=' + state.tour); } catch (e) {}
+}
 
 function medal(place) {
   if (place === 1) return '🥇';
@@ -757,6 +808,11 @@ function renderChart() {
       t.textContent = tour; svg.appendChild(t);
     }
   });
+  if (DATA.tourTables) {
+    const selI = Math.max(0, Math.min(T - 1, state.tourSel));
+    svg.appendChild(svgEl('line', { x1: x(selI), y1: PAD.t, x2: x(selI), y2: CH_H - PAD.b,
+      stroke: '#58a6ff', 'stroke-dasharray': '4 5', 'stroke-width': 1.2, opacity: .55 }));
+  }
   for (const name of names) {
     if (!state.visible.has(name)) continue;
     const color = COLOR[name];
@@ -764,7 +820,9 @@ function renderChart() {
     svg.appendChild(svgEl('polyline', { points: pts, fill: 'none', stroke: color, 'stroke-width': 2,
       'stroke-linejoin': 'round', 'stroke-linecap': 'round', opacity: .95 }));
     R.pos[name].forEach((p, i) => {
-      svg.appendChild(svgEl('circle', { cx: x(i), cy: y(p), r: 2.6, fill: color }));
+      const selDot = i === state.tourSel;
+      svg.appendChild(svgEl('circle', { cx: x(i), cy: y(p), r: selDot ? 4.2 : 2.6, fill: color,
+        stroke: selDot ? '#0e1116' : 'none', 'stroke-width': selDot ? 1.4 : 0 }));
     });
   }
   const hover = svgEl('g', { id: 'hoverLayer' });
@@ -865,8 +923,60 @@ function renderFooter() {
     `Страница сгенерирована ${DATA.generated}.`;
 }
 
+function renderTourTable() {
+  if (!DATA.tourTables || !DATA.tourTables.length) return;
+  const idx = state.tourSel;
+  const T = DATA.tourTables[idx];
+  const prev = idx > 0 ? DATA.tourTables[idx - 1] : null;
+  const prevPos = {};
+  if (prev) prev.rows.forEach(r => { prevPos[r.name] = r.place; });
+  const n = DATA.tourTables.length;
+  $('tourHint').textContent = `после ${T.tour} тура · сыграно ${T.played} из ${DATA.stats.matches} матчей`;
+  $('tourVal').textContent = `Тур ${T.tour} из ${n}`;
+  const slider = $('tourSlider');
+  slider.max = n;
+  slider.value = idx + 1;
+  slider.style.setProperty('--p', (idx / Math.max(1, n - 1) * 100) + '%');
+  $('prevTour').disabled = idx === 0;
+  $('nextTour').disabled = idx === n - 1;
+  const rows = T.rows.map(r => {
+    const d = prev ? (prevPos[r.name] - r.place) : 0;
+    const dcls = d > 0 ? 'pos' : d < 0 ? 'neg' : 'muted';
+    const dtext = d === 0 ? '—' : (d > 0 ? '▲' + d : '▼' + (-d));
+    return `<tr>
+      <td class="l name">${medal(r.place)} ${esc(r.name)}${leagueTag(r.name)}</td>
+      <td>${r.place}</td>
+      <td class="${dcls}">${dtext}</td>
+      <td>${r.g}</td><td>${r.w}</td><td>${r.d}</td><td>${r.l}</td>
+      <td>${r.gf}:${r.ga}</td>
+      <td class="${r.diff > 0 ? 'pos' : r.diff < 0 ? 'neg' : 'muted'}">${r.diff > 0 ? '+' + r.diff : r.diff}</td>
+      <td><b>${r.pts}</b></td>
+    </tr>`;
+  }).join('');
+  $('tourTable').innerHTML = `<table><thead><tr>
+    <th class="l">Игрок</th><th>Место</th><th title="Изменение места за тур">Δ</th>
+    <th title="Игры">И</th><th title="Победы">В</th><th title="Ничьи">Н</th>
+    <th title="Поражения">П</th><th>Шайбы</th><th>РШ</th><th>Очки</th>
+  </tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+function setTour(idx) {
+  if (!DATA.tourTables || !DATA.tourTables.length) return;
+  state.tourSel = Math.max(0, Math.min(DATA.tourTables.length - 1, idx));
+  renderTourTable();
+  renderChart();
+  writeTourHash();
+}
+
 function render() {
   renderHeader(); renderKpis(); renderRecords(); renderBoard(); renderMap();
+  const tp = $('tourPanel');
+  if (DATA.tourTables && DATA.tourTables.length) {
+    renderTourTable();
+    writeTourHash();
+  } else if (tp) {
+    tp.style.display = 'none';
+  }
   const rp = $('racePanel');
   if (DATA.race) {
     $('raceHint').textContent = `${DATA.race.tours.length} туров · клик по имени — скрыть линию`;
@@ -877,6 +987,17 @@ function render() {
   }
   renderBt(); renderComparison(); renderSplits(); renderFooter();
 }
+
+$('tourSlider') && $('tourSlider').addEventListener('input', e => setTour(+e.target.value - 1));
+$('prevTour') && $('prevTour').addEventListener('click', () => setTour(state.tourSel - 1));
+$('nextTour') && $('nextTour').addEventListener('click', () => setTour(state.tourSel + 1));
+window.addEventListener('hashchange', () => {
+  if (!DATA.tourTables) return;
+  const m = location.hash.match(/(?:^#|&)t=(\d+)/);
+  if (!m) return;
+  const i = findTourIdx(+m[1]);
+  if (i >= 0) { state.tourSel = i; renderTourTable(); renderChart(); }
+});
 
 $('allBtn') && $('allBtn').addEventListener('click', () => {
   state.visible = new Set(DATA.players.map(p => p.name));
@@ -975,6 +1096,7 @@ def main():
         "stats": qual_stats,
         "kpi": A["kpi"], "records": A["records"],
         "players": players, "matrix": A["matrix"], "race": A["race"],
+        "tourTables": A["tourTables"],
         "bt": A["bt"], "compare": cmp_list, "split": split,
     }
     with open(args.out, "w", encoding="utf-8") as f:
