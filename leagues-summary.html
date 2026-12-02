@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Кубок Самарской федерации НХ — сводка по лигам</title>
+<style>
+  :root{
+    --bg:#0e1116;--panel:#161b23;--panel2:#1c232d;--line:#2a3442;
+    --text:#e6edf3;--muted:#8d9bad;--accent:#58a6ff;
+    --gold:#e3b341;--win:#3fb950;--draw:#d29922;--loss:#f85149;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:1200px;margin:0 auto;padding:0 18px}
+  header.top{position:sticky;top:0;z-index:20;background:rgba(14,17,22,.93);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  header.top .wrap{padding-top:14px;padding-bottom:12px}
+  h1{margin:0 0 4px;font-size:19px;font-weight:650;letter-spacing:.1px}
+  .meta{color:var(--muted);font-size:12.5px;display:flex;flex-wrap:wrap;gap:4px 14px}
+  main{padding:18px 0 40px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 16px 18px;margin-bottom:16px}
+  .panel-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+  h2{margin:0;font-size:15px;font-weight:600;letter-spacing:.2px}
+  h2 .hint{color:var(--muted);font-weight:400;font-size:12.5px;margin-left:8px}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+  .kpi{background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:11px 13px}
+  .kpi .v{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2}
+  .kpi .l{color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.4px;margin-top:2px}
+  .kpi .s{color:#71809a;font-size:11.5px;margin-top:4px}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+  .card{background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:10px 12px}
+  .card .t{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.4px}
+  .card .v{font-size:18px;font-weight:700;margin-top:2px}
+  .card .s{color:#71809a;font-size:11.5px;margin-top:2px;line-height:1.3}
+  .table-scroll{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+  th{color:var(--muted);font-weight:550;font-size:11.5px;text-transform:uppercase;letter-spacing:.3px}
+  th.l,td.l{text-align:left}
+  td.name{font-weight:500}
+  tbody tr:hover{background:rgba(255,255,255,.035)}
+
+  .brow{display:grid;grid-template-columns:190px 1fr 70px;gap:10px;align-items:center;margin:7px 0}
+  .bname{font-size:13px;color:#c5d2e2}
+  .bar{height:12px;border-radius:6px;background:#141a22;position:relative;overflow:hidden}
+  .bar i{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:linear-gradient(90deg,#2d6cb5,#58a6ff)}
+  .bval{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+  .drow{display:grid;grid-template-columns:190px 1fr;gap:10px;align-items:center;margin:7px 0}
+  .dname{font-size:13px;color:#c5d2e2}
+  .dbar{display:flex;height:16px;border-radius:6px;overflow:hidden;background:#141a22}
+  .seg{height:100%}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:11.5px;margin-top:10px}
+  .legend span{display:inline-flex;align-items:center;gap:5px}
+  .legend i{width:10px;height:10px;border-radius:2px;display:inline-block}
+  .notes{margin:0;padding-left:18px;color:#b7c5d8;font-size:13.5px;line-height:1.7}
+  .notes li{margin:4px 0}
+  .note{color:var(--muted);font-size:12px;line-height:1.55;margin-top:10px}
+  footer{color:#5d6b7d;font-size:12px;line-height:1.6;padding-top:4px;overflow-wrap:anywhere}
+  @media (max-width:640px){
+    h1{font-size:16px}
+    .panel{padding:13px 12px 15px}
+    .brow,.drow{grid-template-columns:120px 1fr 56px}
+    .kpi .v{font-size:19px}
+  }
+  @media print{
+    body{background:#fff;color:#000}
+    header.top{position:static;background:none}
+    .panel,.kpi,.card{border-color:#ccc;background:#fff}
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <h1>Кубок Самарской федерации НХ — сводка по лигам</h1>
+    <div class="meta">
+      <span>3 круговых этапа + 2 плей-офф</span>
+      <span>обновлено 02.12.2026 14:40</span>
+      <span><a href="index.html">← все страницы</a></span>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <section class="panel">
+    <div class="kpis"><div class="kpi"><div class="v">5</div><div class="l">Соревнований</div><div class="s">3 круговых + 2 плей-офф</div></div><div class="kpi"><div class="v">180</div><div class="l">Матчей</div><div class="s">круговые + плей-офф</div></div><div class="kpi"><div class="v">929</div><div class="l">Шайб</div><div class="s">всего</div></div><div class="kpi"><div class="v">5,16</div><div class="l">Шайб за матч</div><div class="s">средняя результативность</div></div><div class="kpi"><div class="v">10:0</div><div class="l">Крупнейшая победа</div><div class="s">Высшая лига</div></div><div class="kpi"><div class="v">10:1</div><div class="l">Самая результативная игра</div><div class="s">Плей-офф · Высшая лига · 11 шайб</div></div></div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><h2>Круговые этапы <span class="hint">все матчи этапа</span></h2></div>
+    <div class="table-scroll"><table><thead><tr>
+          <th class="l">Этап</th><th>Игроков</th><th>Туров</th><th>Матчей</th>
+          <th>Шайб</th><th>Шайб/матч</th><th>Ср. разница</th><th>Медиана</th>
+          <th>Ничьи</th><th>1 гол</th><th>5+</th><th>«На ноль»</th></tr></thead><tbody><tr><td class="l name">Квалификация</td><td>14</td><td>13</td><td>91</td><td>473</td><td><b>5,20</b></td><td>2,38</td><td>2</td><td>12%</td><td>25%</td><td>12%</td><td>22%</td></tr><tr><td class="l name">Высшая лига</td><td>8</td><td>7</td><td>28</td><td>171</td><td><b>6,11</b></td><td>3,18</td><td>3</td><td>4%</td><td>7%</td><td>14%</td><td>25%</td></tr><tr><td class="l name">Первая лига</td><td>6</td><td>5</td><td>15</td><td>53</td><td><b>3,53</b></td><td>1,40</td><td>1</td><td>13%</td><td>53%</td><td>0%</td><td>20%</td></tr></tbody></table></div>
+    <div class="note">«Средняя разница» — среднее абсолютное значение разницы шайб в матче (ничьи учитываются как 0). Медиана менее чувствительна к разгромам.</div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><h2>Результативность <span class="hint">шайб за матч</span></h2></div>
+    <div class="brow"><div class="bname">Квалификация</div><div class="bar"><i style="width:85.1%"></i></div><div class="bval">5,20</div></div><div class="brow"><div class="bname">Высшая лига</div><div class="bar"><i style="width:100.0%"></i></div><div class="bval">6,11</div></div><div class="brow"><div class="bname">Первая лига</div><div class="bar"><i style="width:57.8%"></i></div><div class="bval">3,53</div></div><div class="brow"><div class="bname">Плей-офф · Высшая лига</div><div class="bar"><i style="width:85.8%"></i></div><div class="bval">5,24</div></div><div class="brow"><div class="bname">Плей-офф · Первая лига</div><div class="bar"><i style="width:77.1%"></i></div><div class="bval">4,71</div></div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><h2>Средняя разница в матче <span class="hint">чем больше — тем «открытее» счёт</span></h2></div>
+    <div class="brow"><div class="bname">Квалификация</div><div class="bar"><i style="width:74.8%"></i></div><div class="bval">2,38</div></div><div class="brow"><div class="bname">Высшая лига</div><div class="bar"><i style="width:100.0%"></i></div><div class="bval">3,18</div></div><div class="brow"><div class="bname">Первая лига</div><div class="bar"><i style="width:44.0%"></i></div><div class="bval">1,40</div></div><div class="brow"><div class="bname">Плей-офф · Высшая лига</div><div class="bar"><i style="width:73.6%"></i></div><div class="bval">2,34</div></div><div class="brow"><div class="bname">Плей-офф · Первая лига</div><div class="bar"><i style="width:66.7%"></i></div><div class="bval">2,12</div></div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><h2>Распределение разниц <span class="hint">доля матчей, %</span></h2></div>
+    <div class="drow"><div class="dname">Квалификация</div><div class="dbar"><div class="seg" style="width:12.1%;background:var(--draw)" title="ничьи: 12,1%"></div><div class="seg" style="width:25.3%;background:#3fb950" title="1 гол: 25,3%"></div><div class="seg" style="width:17.6%;background:#58a6ff" title="2 гола: 17,6%"></div><div class="seg" style="width:20.9%;background:#a5d6ff" title="3 гола: 20,9%"></div><div class="seg" style="width:12.1%;background:#bc8cff" title="4 гола: 12,1%"></div><div class="seg" style="width:12.1%;background:#f85149" title="5+: 12,1%"></div></div></div><div class="drow"><div class="dname">Высшая лига</div><div class="dbar"><div class="seg" style="width:3.6%;background:var(--draw)" title="ничьи: 3,6%"></div><div class="seg" style="width:7.1%;background:#3fb950" title="1 гол: 7,1%"></div><div class="seg" style="width:25.0%;background:#58a6ff" title="2 гола: 25,0%"></div><div class="seg" style="width:32.1%;background:#a5d6ff" title="3 гола: 32,1%"></div><div class="seg" style="width:17.9%;background:#bc8cff" title="4 гола: 17,9%"></div><div class="seg" style="width:14.3%;background:#f85149" title="5+: 14,3%"></div></div></div><div class="drow"><div class="dname">Первая лига</div><div class="dbar"><div class="seg" style="width:13.3%;background:var(--draw)" title="ничьи: 13,3%"></div><div class="seg" style="width:53.3%;background:#3fb950" title="1 гол: 53,3%"></div><div class="seg" style="width:20.0%;background:#58a6ff" title="2 гола: 20,0%"></div><div class="seg" style="width:6.7%;background:#a5d6ff" title="3 гола: 6,7%"></div><div class="seg" style="width:6.7%;background:#bc8cff" title="4 гола: 6,7%"></div></div></div><div class="drow"><div class="dname">Плей-офф · Высшая лига</div><div class="dbar"><div class="seg" style="width:44.8%;background:#3fb950" title="1 гол: 44,8%"></div><div class="seg" style="width:17.2%;background:#58a6ff" title="2 гола: 17,2%"></div><div class="seg" style="width:20.7%;background:#a5d6ff" title="3 гола: 20,7%"></div><div class="seg" style="width:6.9%;background:#bc8cff" title="4 гола: 6,9%"></div><div class="seg" style="width:10.3%;background:#f85149" title="5+: 10,3%"></div></div></div><div class="drow"><div class="dname">Плей-офф · Первая лига</div><div class="dbar"><div class="seg" style="width:64.7%;background:#3fb950" title="1 гол: 64,7%"></div><div class="seg" style="width:17.6%;background:#58a6ff" title="2 гола: 17,6%"></div><div class="seg" style="width:17.6%;background:#f85149" title="5+: 17,6%"></div></div></div>
+    <div class="legend"><span><i style="background:var(--draw)"></i>ничьи</span><span><i style="background:#3fb950"></i>1 гол</span><span><i style="background:#58a6ff"></i>2 гола</span><span><i style="background:#a5d6ff"></i>3 гола</span><span><i style="background:#bc8cff"></i>4 гола</span><span><i style="background:#f85149"></i>5+</span></div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><h2>Плей-офф</h2></div>
+    <div class="table-scroll"><table><thead><tr>
+          <th class="l">Этап</th><th>Формат</th><th>Серий</th><th>Игр</th>
+          <th>Шайб</th><th>Шайб/игру</th><th>Ср. разница</th><th>Медиана</th>
+          <th>1 гол</th><th>«На ноль»</th><th>Чемпион</th></tr></thead><tbody><tr><td class="l name">Плей-офф · Высшая лига</td><td>до 3 побед</td><td>8</td><td>29</td><td>152</td><td><b>5,24</b></td><td>2,34</td><td>2</td><td>45%</td><td>24%</td><td class="l">Гареев Руслан (посев 1)</td></tr><tr><td class="l name">Плей-офф · Первая лига</td><td>до 2 побед</td><td>8</td><td>17</td><td>80</td><td><b>4,71</b></td><td>2,12</td><td>1</td><td>65%</td><td>35%</td><td class="l">Захар Герасимов (посев 4)</td></tr></tbody></table></div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><h2>Лидеры и рекорды</h2></div>
+    <div class="cards"><div class="card"><div class="t">Квалификация: лучшая атака</div><div class="v">57 шайб</div><div class="s">Сергей Марочкин · 4,38/матч</div></div><div class="card"><div class="t">Квалификация: лучшая оборона</div><div class="v">1,77/матч</div><div class="s">Михаил Верник · пропущено 23</div></div><div class="card"><div class="t">Квалификация: чемпион</div><div class="v">22 очков</div><div class="s">Сергей Марочкин</div></div><div class="card"><div class="t">Высшая лига: лучшая атака</div><div class="v">30 шайб</div><div class="s">Руслан Гареев · 4,29/матч</div></div><div class="card"><div class="t">Высшая лига: лучшая оборона</div><div class="v">1,43/матч</div><div class="s">Руслан Гареев · пропущено 10</div></div><div class="card"><div class="t">Высшая лига: чемпион</div><div class="v">12 очков</div><div class="s">Руслан Гареев</div></div><div class="card"><div class="t">Первая лига: лучшая атака</div><div class="v">14 шайб</div><div class="s">Дмитрий Грачев · 2,80/матч</div></div><div class="card"><div class="t">Первая лига: лучшая оборона</div><div class="v">1,00/матч</div><div class="s">Василиса Марочкина · пропущено 5</div></div><div class="card"><div class="t">Первая лига: чемпион</div><div class="v">10 очков</div><div class="s">Дмитрий Грачев</div></div><div class="card"><div class="t">Крупнейшая победа</div><div class="v">10:0</div><div class="s">Высшая лига · Иван Кольцов — Иван Титков</div></div><div class="card"><div class="t">Самая результативная игра</div><div class="v">10:1</div><div class="s">Плей-офф · Высшая лига · 11 шайб</div></div></div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><h2>Что видно</h2></div>
+    <ul class="notes"><li>Самая результативная — <b>Высшая лига</b>: 6,11 шайбы за матч; самая «сухая» — <b>Первая лига</b> (3,53).</li><li>Самая упорная — <b>Первая лига</b>: 53% матчей с разницей в один гол, медиана разницы 1.</li><li>Самая «открытая» по счёту — <b>Высшая лига</b>: средняя разница 3,18 шайбы за матч.</li><li>В плей-офф «Высшая лига» результативность упала: 6,11 → 5,24 шайбы за игру, а средняя разница — 3,18 → 2,34.</li><li>В плей-офф «Первая лига» результативность выросла: 3,53 → 4,71 шайбы за игру, а средняя разница — 1,40 → 2,12.</li></ul>
+  </section>
+
+  <footer>
+    Данные собраны из страниц этапов (все счета матчей) и Google-таблицы плей-офф;
+    страница пересобирается скриптом <code>scripts/leagues_summary.py</code> после обновления данных.
+  </footer>
+</main>
+<a href="index.html" style="position:fixed;right:16px;bottom:16px;z-index:999;background:#1c232d;border:1px solid #2a3442;color:#cfe4ff;font:600 12.5px/1 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;padding:9px 13px;border-radius:999px;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.35);opacity:.92">← Все страницы</a>
+</body>
+</html>

@@ -37,5 +37,8 @@ python3 scripts/qualification_analytics.py --stage 24446 \
   --no-split --leagues 24444,24445 \
   -o pervaya-liga-analytics.html --no-open
 
+echo "→ сводка по лигам…"
+python3 scripts/leagues_summary.py --no-open
+
 echo "✓ Все страницы пересобраны."
 git status --short

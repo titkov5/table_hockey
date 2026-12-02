@@ -28,6 +28,7 @@ git add -A && git commit -m "Обновить данные" && git push
 | `sheet_playoff.py` | Плей-офф из Google-таблицы: сетка и места | `python3 scripts/sheet_playoff.py "<ссылка>" --title "…" -o playoff.html` |
 | `playoff_analytics.py` | Аналитика плей-офф (нужны `sheet_playoff.py` и `scorpion_table.py`) | `python3 scripts/playoff_analytics.py "<ссылка>" -o playoff-analytics.html` |
 | `qualification_analytics.py` | Аналитика кругового этапа (квалификация, лига). Нужны `scorpion_table.py` и `scorpion_rounds.py` | `--stage 24444 -o qualification-analytics.html`; для лиги: `--stage 24446 --no-split --leagues 24444,24445 -o pervaya-liga-analytics.html` |
+| `leagues_summary.py` | Сводная страница по всем этапам: результативность, разницы, распределения, лидеры. Читает уже сгенерированные страницы | `python3 scripts/leagues_summary.py` |
 
 Общие флаги: `-o файл.html`, `--no-open`, `--from-file страница.html`
 (разобрать сохранённую страницу вместо скачивания).
