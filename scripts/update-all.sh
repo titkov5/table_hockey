@@ -31,5 +31,11 @@ python3 scripts/qualification_analytics.py --stage 24444 \
   --title "Кубок Самарской федерации НХ — аналитика квалификации" \
   -o qualification-analytics.html --no-open
 
+echo "→ аналитика первой лиги…"
+python3 scripts/qualification_analytics.py --stage 24446 \
+  --title "Кубок Самарской федерации НХ — аналитика Первой лиги" \
+  --no-split --leagues 24444,24445 \
+  -o pervaya-liga-analytics.html --no-open
+
 echo "✓ Все страницы пересобраны."
 git status --short

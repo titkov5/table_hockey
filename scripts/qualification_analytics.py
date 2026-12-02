@@ -632,7 +632,7 @@ TEMPLATE = r"""<!DOCTYPE html>
     <div class="note" id="cmpnote"></div>
   </section>
 
-  <section class="panel">
+  <section class="panel" id="splitPanel">
     <div class="panel-head"><h2>Разделение на лиги</h2></div>
     <div class="splits" id="splits"></div>
     <div class="note" id="splitnote"></div>
@@ -985,7 +985,12 @@ function render() {
   } else {
     rp.style.display = 'none';
   }
-  renderBt(); renderComparison(); renderSplits(); renderFooter();
+  if (DATA.split) { renderSplits(); }
+  else {
+    const sp = $('splitPanel'); if (sp) sp.style.display = 'none';
+    const tb = $('topBtn'); if (tb) tb.style.display = 'none';
+  }
+  renderBt(); renderComparison(); renderFooter();
 }
 
 $('tourSlider') && $('tourSlider').addEventListener('input', e => setTour(+e.target.value - 1));
@@ -1035,7 +1040,9 @@ def main():
     ap.add_argument("--file", help="локально сохранённая страница /table/ или /matches/")
     ap.add_argument("--title", help="заголовок страницы")
     ap.add_argument("--top", type=int, default=8, help="сколько верхних мест идёт в Высшую лигу")
-    ap.add_argument("--leagues", default="24445,24446", help="этапы лиг для сравнения, через запятую")
+    ap.add_argument("--leagues", default="24445,24446", help="этапы для сравнения, через запятую")
+    ap.add_argument("--no-split", action="store_true",
+                    help="не показывать разделение на лиги (для страниц самих лиг)")
     ap.add_argument("--league-file", action="append", default=[], metavar="ID=PATH")
     ap.add_argument("-o", "--out", default="qualification-analytics.html")
     ap.add_argument("--no-open", dest="open_browser", action="store_false")
@@ -1058,34 +1065,36 @@ def main():
     top = players[:top_n]
     bottom = players[top_n:]
 
+    main_short = data["title"].split(" - ")[-1] if " - " in data["title"] else data["title"]
     compare = load_league_metrics(args.leagues, league_files)
     cmp_list = []
     qual_stats = A["stats"]
-    cmp_list.append({"short": "Квалификация", "title": data["title"], "stats": qual_stats})
+    cmp_list.append({"short": main_short, "title": data["title"], "stats": qual_stats})
     for c in compare:
         short = c["title"].split(" - ")[-1] if " - " in c["title"] else c["title"]
         cmp_list.append({"short": short, "title": c["title"], "stats": c,
                          "participants": c["participants"]})
-    # проверка состава лиг
-    note = ""
-    if len(compare) == 2:
-        sets_ok = all(
-            set(c["participants"]) == set(p["name"] for p in (top if i == 0 else bottom))
-            for i, c in enumerate(compare)
-        )
-        note = ("Составы лиг совпали с итоговой таблицей квалификации: "
-                f"1–{top_n} место → {compare[0]['title'].split(' - ')[-1]}, "
-                f"ниже → {compare[1]['title'].split(' - ')[-1]}."
-                if sets_ok else
-                "Составы лиг не полностью совпали с топ-{} квалификации — проверьте вручную.".format(top_n))
 
-    split = {
-        "topTitle": f"Места 1–{top_n} → Высшая лига",
-        "bottomTitle": f"Места {top_n + 1}–{len(players)} → Первая лига",
-        "top": [{"name": p["name"], "place": p["place"], "pts": p["pts"]} for p in top],
-        "bottom": [{"name": p["name"], "place": p["place"], "pts": p["pts"]} for p in bottom],
-        "note": note,
-    }
+    split = None
+    if not args.no_split:
+        note = ""
+        if len(compare) == 2:
+            sets_ok = all(
+                set(c["participants"]) == set(p["name"] for p in (top if i == 0 else bottom))
+                for i, c in enumerate(compare)
+            )
+            note = ("Составы лиг совпали с итоговой таблицей квалификации: "
+                    f"1–{top_n} место → {compare[0]['title'].split(' - ')[-1]}, "
+                    f"ниже → {compare[1]['title'].split(' - ')[-1]}."
+                    if sets_ok else
+                    "Составы лиг не полностью совпали с топ-{} квалификации — проверьте вручную.".format(top_n))
+        split = {
+            "topTitle": f"Места 1–{top_n} → Высшая лига",
+            "bottomTitle": f"Места {top_n + 1}–{len(players)} → Первая лига",
+            "top": [{"name": p["name"], "place": p["place"], "pts": p["pts"]} for p in top],
+            "bottom": [{"name": p["name"], "place": p["place"], "pts": p["pts"]} for p in bottom],
+            "note": note,
+        }
 
     title = args.title or (data["title"] + " — аналитика")
     out = {
@@ -1110,8 +1119,8 @@ def main():
     else:
         print("  туры недоступны — гонка по турам не включена")
     print(f"  чемпион: {qual_stats['champion']} ({qual_stats['championPts']} очков)")
-    if note:
-        print("  " + note)
+    if split and split.get("note"):
+        print("  " + split["note"])
     print(f"Готово: {os.path.abspath(args.out)}")
     if args.open_browser:
         try:

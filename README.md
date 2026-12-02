@@ -15,6 +15,7 @@
 | `playoff.html` | плей-офф: сетка, серии, итоговые места |
 | `playoff-analytics.html` | аналитика плей-офф двух лиг |
 | `qualification-analytics.html` | аналитика квалификации |
+| `pervaya-liga-analytics.html` | аналитика Первой лиги |
 
 ## Как это устроено
 

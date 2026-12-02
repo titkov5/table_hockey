@@ -27,7 +27,7 @@ git add -A && git commit -m "Обновить данные" && git push
 | `scorpion_rounds.py` | Таблица по турам + график позиций | `python3 scripts/scorpion_rounds.py "…/stage/24445/matches/" -o stage-24445-rounds.html` |
 | `sheet_playoff.py` | Плей-офф из Google-таблицы: сетка и места | `python3 scripts/sheet_playoff.py "<ссылка>" --title "…" -o playoff.html` |
 | `playoff_analytics.py` | Аналитика плей-офф (нужны `sheet_playoff.py` и `scorpion_table.py`) | `python3 scripts/playoff_analytics.py "<ссылка>" -o playoff-analytics.html` |
-| `qualification_analytics.py` | Аналитика круговой квалификации (нужны `scorpion_table.py` и `scorpion_rounds.py`) | `python3 scripts/qualification_analytics.py --stage 24444 -o qualification-analytics.html` |
+| `qualification_analytics.py` | Аналитика кругового этапа (квалификация, лига). Нужны `scorpion_table.py` и `scorpion_rounds.py` | `--stage 24444 -o qualification-analytics.html`; для лиги: `--stage 24446 --no-split --leagues 24444,24445 -o pervaya-liga-analytics.html` |
 
 Общие флаги: `-o файл.html`, `--no-open`, `--from-file страница.html`
 (разобрать сохранённую страницу вместо скачивания).
@@ -42,7 +42,8 @@ git add -A && git commit -m "Обновить данные" && git push
 - `playoff_analytics.py` — `--regular высш=24445 --regular перв=24446`
   (этапы регулярки для сравнения), `--no-regular`.
 - `qualification_analytics.py` — `--stage 24444`, `--top 8` (сколько
-  верхних мест идёт в Высшую лигу), `--leagues 24445,24446`,
+  верхних мест идёт в Высшую лигу), `--leagues` (этапы для сравнения),
+  `--no-split` (не показывать разделение на лиги — для страниц самих лиг),
   `--file страница.html`.
 
 ## Если сеть недоступна
