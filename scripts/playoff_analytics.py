@@ -9,7 +9,6 @@ playoff_analytics.py — дашборд аналитики плей-офф по 
   • карту всех серий по играм и путь каждого игрока;
   • апсеты по посевам и график «посев → итоговое место»;
   • сравнение с регулярным чемпионатом (подтягивает таблицы с сайта);
-  • рейтинг силы Bradley–Terry по играм;
   • сравнение лиг.
 
 Пример:
@@ -21,7 +20,6 @@ playoff_analytics.py — дашборд аналитики плей-офф по 
 import argparse
 import html as html_mod
 import json
-import math
 import os
 import re
 import sys
@@ -422,7 +420,6 @@ def compute(league, regular):
             "sub": f'{final["p1"]} — {final["p2"]}',
         })
 
-    bt = bradley_terry(players, series)
     return {
         "kpi": kpi,
         "records": records,
@@ -430,7 +427,6 @@ def compute(league, regular):
                           key=lambda p: (p["place"] or 99, -p["seriesW"])),
         "upsets": upsets,
         "comebacks": comebacks,
-        "bt": bt,
         "stats": {
             "series": len(series), "games": len(games), "goals": total_goals,
             "avgGoals": round(total_goals / len(games), 2),
@@ -444,51 +440,6 @@ def compute(league, regular):
             "championSeed": seed.get(champion),
         },
     }
-
-
-def bradley_terry(players, series):
-    """Оценка силы по исходам игр (Bradley–Terry, с прайором от нулевых серий)."""
-    names = list(players)
-    r = {n: 1.0 for n in names}
-    wins = {n: 1.0 for n in names}      # прайор, чтобы игрок без побед не давал 0
-    pairs = {}
-    for m in series:
-        for a, b in m["games"]:
-            if a == b:
-                wins[m["p1"]] += 0.5
-                wins[m["p2"]] += 0.5
-            else:
-                w, l = (m["p1"], m["p2"]) if a > b else (m["p2"], m["p1"])
-                wins[w] += 1.0
-            key = tuple(sorted((m["p1"], m["p2"])))
-            pairs[key] = pairs.get(key, 0) + 1
-    for _ in range(300):
-        nr = {}
-        for n in names:
-            denom = 0.0
-            for (x, y), cnt in pairs.items():
-                if n not in (x, y):
-                    continue
-                other = y if n == x else x
-                denom += cnt / (r[n] + r[other])
-            nr[n] = wins[n] / denom if denom else r[n]
-        gm = math.exp(sum(math.log(max(v, 1e-9)) for v in nr.values()) / len(nr))
-        r = {n: max(nr[n] / gm, 1e-9) for n in nr}
-    logs = {n: math.log(r[n]) for n in names}
-    lo, hi = min(logs.values()), max(logs.values())
-    strength = {n: (round(100 * (logs[n] - lo) / (hi - lo), 1) if hi > lo else 50.0)
-                for n in names}
-    order = sorted(names, key=lambda n: -strength[n])
-    out = []
-    for i, n in enumerate(order, 1):
-        p = players[n]
-        out.append({
-            "name": n, "rating": strength[n],
-            "expPlace": i, "place": p["place"],
-            "delta": (p["place"] - i) if p["place"] else None,
-            "gamesW": p["gamesW"], "gamesP": p["gamesP"],
-        })
-    return out
 
 
 # --------------------------------------------------------------------------
@@ -666,12 +617,6 @@ TEMPLATE = r"""<!DOCTYPE html>
     <div class="panel-head"><h2>Плей-офф vs регулярный чемпионат <span class="hint" id="regHint"></span></h2></div>
     <div class="table-scroll" id="regtable"></div>
     <div class="note" id="regnote"></div>
-  </section>
-
-  <section class="panel">
-    <div class="panel-head"><h2>Рейтинг силы <span class="hint">Bradley–Terry по исходам игр</span></h2></div>
-    <div class="table-scroll" id="bt"></div>
-    <div class="note">Оценка по всем сыгранным играм: сильнее тот, кто чаще выигрывал у сильных соперников. Выборка маленькая (десятки игр), поэтому рейтинг — ориентир, а не приговор.</div>
   </section>
 
   <section class="panel">
@@ -889,29 +834,6 @@ function renderRegular(L) {
     : '';
 }
 
-function renderBt(L) {
-  const rows = L.bt.map(x => {
-    const d = x.delta;
-    const dcls = d === null ? 'muted' : d > 0 ? 'neg' : d < 0 ? 'pos' : 'muted';
-    const dtxt = d === null ? '—' : (d > 0 ? '+' : '') + d;
-    return `<tr>
-      <td class="l name">${medal(x.place)} ${esc(x.name)}</td>
-      <td>${x.gamesW}/${x.gamesP}</td>
-      <td>${Math.round(x.rating)}</td>
-      <td class="l"><div class="bar"><i style="width:${x.rating}%"></i></div></td>
-      <td>${x.expPlace}</td>
-      <td><b>${x.place ?? '—'}</b></td>
-      <td class="${dcls}">${dtxt}</td>
-    </tr>`;
-  }).join('');
-  $('bt').innerHTML = `<table><thead><tr>
-    <th class="l">Игрок</th><th>Победы/игры</th>
-    <th title="Сила по Bradley–Terry, 0–100">Сила</th><th class="l">Шкала</th>
-    <th title="Место по рейтингу силы">Ожид. место</th><th>Факт</th>
-    <th title="Факт минус ожидание: плюс — выступил ниже модели, минус — выше">Δ</th>
-  </tr></thead><tbody>${rows}</tbody></table>`;
-}
-
 function renderComparison() {
   const keys = [
     ['series', 'Серий', v => v],
@@ -944,7 +866,7 @@ function render() {
   renderHeader(); renderTabs();
   const L = DATA.leagues[state.li];
   renderKpis(L); renderRecords(L); renderBoard(L); renderHeat(L); renderPaths(L);
-  renderScatter(L); renderUpsets(L); renderRegular(L); renderBt(L);
+  renderScatter(L); renderUpsets(L); renderRegular(L);
   renderComparison(); renderFooter();
   writeHash();
 }
@@ -1023,7 +945,7 @@ def main():
             "regular": {k: regular[k] for k in ("stage", "url", "title")} if regular else None,
             "kpi": A["kpi"], "records": A["records"],
             "players": A["players"], "series": L["series"],
-            "upsets": A["upsets"], "bt": A["bt"], "stats": lstats,
+            "upsets": A["upsets"], "stats": lstats,
         })
 
     print(f"Лиг: {len(out_leagues)}")
