@@ -27,7 +27,7 @@ SRC_FILES = {
     "playoff": "playoff-analytics.html",
 }
 
-BACK_LINK = ('<a href="index.html" style="position:fixed;right:16px;bottom:16px;z-index:999;'
+BACK_LINK = ('<a href="kubok.html" style="position:fixed;right:16px;bottom:16px;z-index:999;'
              'background:#1c232d;border:1px solid #2a3442;color:#cfe4ff;'
              'font:600 12.5px/1 -apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,sans-serif;'
              'padding:9px 13px;border-radius:999px;text-decoration:none;'
@@ -395,7 +395,7 @@ def make_html(comps, rounds_list, playoff_list):
     <div class="meta">
       <span>{len(rounds_list)} круговых этапа + {len(playoff_list)} плей-офф</span>
       <span>обновлено {datetime.now().strftime("%d.%m.%Y %H:%M")}</span>
-      <span><a href="index.html">← все страницы</a></span>
+      <span><a href="kubok.html">← все страницы</a></span>
     </div>
   </div>
 </header>
