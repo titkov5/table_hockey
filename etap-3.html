@@ -43,6 +43,13 @@
   .kv .k{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.4px}
   .kv .v{font-size:14px;margin-top:3px;color:#dfe8f4}
   .kv .v a{color:var(--accent)}
+  .table-scroll{overflow-x:auto}
+  table.pTable{width:100%;border-collapse:collapse;font-size:13.5px}
+  table.pTable th,table.pTable td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+  table.pTable th{color:var(--muted);font-weight:550;font-size:11.5px;text-transform:uppercase;letter-spacing:.3px}
+  table.pTable th.l,table.pTable td.l{text-align:left}
+  table.pTable td.name{font-weight:500;color:#dfe8f4}
+  table.pTable tbody tr:hover{background:rgba(255,255,255,.035)}
   .season{color:#b7c5d8;font-size:13.5px;line-height:1.7;margin:0;padding-left:18px}
   .season li{margin:2px 0}
   footer{color:#5d6b7d;font-size:12px;line-height:1.7;padding:12px 0 40px;border-top:1px solid var(--line);margin-top:8px}
@@ -71,17 +78,12 @@
   <main>
     <section class="panel">
       <div class="notice">
-        <b>Расписание и результаты пока не опубликованы.</b> Сайт sportscorpion ещё не
-        выложил сетку и стартовый лист, поэтому таблицам и графикам пока не из чего
-        строиться. Как только данные появятся — страницы этапа будут собраны и
-        добавлены сюда.
+        <b>Квалификация уже создана на сайте (этап №24566), но пока пустая:</b>
+        группы не разведены, расписание матчей не занесено — есть только участники.
+        Как только организаторы заведут сетку и результаты, здесь появятся таблица
+        с фильтром игроков, туры и аналитика этапа.
       </div>
       <div class="placeholders">
-        <div class="ph">
-          <div class="t">Участники</div>
-          <div class="s">Список 14 зарегистрированных игроков — на сайте турнира.</div>
-          <div class="soon">появится после стартового листа</div>
-        </div>
         <div class="ph">
           <div class="t">Таблица с фильтром игроков</div>
           <div class="s">Выбор игроков, мини-таблицы, средние забитые и пропущенные.</div>
@@ -101,12 +103,25 @@
     </section>
 
     <section class="panel">
+      <h2>Участники <span class="hint">14 зарегистрированных</span></h2>
+      <div class="table-scroll">
+        <table class="pTable">
+          <thead><tr><th>#</th><th class="l">Игрок</th><th>Город</th>
+            <th title="Рейтинг SWR">Рейтинг SWR</th><th title="Очки SWR">Очки SWR</th></tr></thead>
+          <tbody><tr><td class="muted">1</td><td class="l name">Сергей Марочкин</td><td>Самара</td><td>1177</td><td>40</td></tr><tr><td class="muted">2</td><td class="l name">Руслан Гареев</td><td>Самара</td><td>1112</td><td>30</td></tr><tr><td class="muted">3</td><td class="l name">Александр Раскоша</td><td>Самара</td><td>933</td><td>20</td></tr><tr><td class="muted">4</td><td class="l name">Иван Титков</td><td>Самара</td><td>637</td><td>18</td></tr><tr><td class="muted">5</td><td class="l name">Андрей Чугуев</td><td>Тольятти</td><td>276</td><td>16</td></tr><tr><td class="muted">6</td><td class="l name">Антон Кульмяков</td><td>Самара</td><td>253</td><td>15</td></tr><tr><td class="muted">7</td><td class="l name">Василиса Марочкина</td><td>Самара</td><td>217</td><td>13</td></tr><tr><td class="muted">8</td><td class="l name">Захар Герасимов</td><td>Самара</td><td>167</td><td>11</td></tr><tr><td class="muted">9</td><td class="l name">Иван Кольцов</td><td>Самара</td><td>165</td><td>9</td></tr><tr><td class="muted">10</td><td class="l name">Андрей Герасимов</td><td>Самара</td><td>114</td><td>7</td></tr><tr><td class="muted">11</td><td class="l name">Елена Кольцова</td><td>Самара</td><td>81</td><td>5</td></tr><tr><td class="muted">12</td><td class="l name">Павел Яров</td><td>Самара</td><td>67</td><td>4</td></tr><tr><td class="muted">13</td><td class="l name">Александр Салмин</td><td>Самара</td><td>1</td><td>2</td></tr><tr><td class="muted">14</td><td class="l name">Дмитрий Скиба</td><td>Самара</td><td>0</td><td>1</td></tr></tbody>
+        </table>
+      </div>
+      <div class="note">Список с сайта sportscorpion на 05.12.2026. После жеребьёвки участники будут разведены по группам, и здесь появятся таблицы и расписание.</div>
+    </section>
+
+    <section class="panel">
       <h2>Что уже известно</h2>
       <div class="info">
         <div class="kv"><div class="k">Дата и время</div><div class="v">6 декабря 2026, начало 11:00<br><span style="color:var(--muted);font-size:12.5px">аккредитация 10:00–10:55</span></div></div>
         <div class="kv"><div class="k">Место</div><div class="v">Самара, Ерошевского 5<br><span style="color:var(--muted);font-size:12.5px">Зоомагазин «Можно»</span></div></div>
         <div class="kv"><div class="k">Участники</div><div class="v">14 зарегистрированных<br><a href="https://th.sportscorpion.com/rus/tournament/id/8472/users/" target="_blank" rel="noopener">список на sportscorpion →</a></div></div>
         <div class="kv"><div class="k">Страница турнира</div><div class="v"><a href="https://th.sportscorpion.com/rus/tournament/id/8472/" target="_blank" rel="noopener">sportscorpion.com/tournament/8472 →</a></div></div>
+        <div class="kv"><div class="k">Этап квалификации</div><div class="v"><a href="https://th.sportscorpion.com/rus/tournament/stage/24566/" target="_blank" rel="noopener">этап №24566 · группы ещё не разведены</a></div></div>
       </div>
     </section>
 
