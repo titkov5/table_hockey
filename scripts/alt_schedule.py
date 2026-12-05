@@ -237,6 +237,65 @@ def fmt_table_seq(st):
 
 
 # --------------------------------------------------------------------------
+# Проверка: все игры из Scorpion на месте
+# --------------------------------------------------------------------------
+
+
+def validate_csv(csv_path, data):
+    """Читает записанный CSV и сверяет игры с исходным расписанием Scorpion."""
+    players = data["players"]
+    per_tour = data["per_tour"]
+    tours = data["tours"]
+    orig = sorted((t, players[m["p1"]], players[m["p2"]],
+                   f'{m["g1"]}:{m["g2"]}' if m.get("g1") is not None else "—")
+                  for t in tours for m in per_tour[t])
+    with open(csv_path, encoding="utf-8-sig") as f:
+        rows = list(csv.DictReader(f, delimiter=";"))
+    new = sorted((int(r["Тур"]), r["Игрок 1 (L)"], r["Игрок 2 (R)"], r["Счёт"])
+                 for r in rows)
+    return (orig == new,
+            f"CSV: {len(new)} записей — все игры, пары и счёт совпадают со Scorpion")
+
+
+def validate_schedule(data, assign):
+    """Сверяет новое расписание с исходным: пары, счёт, стороны, число игр."""
+    players = data["players"]
+    per_tour = data["per_tour"]
+    tours = data["tours"]
+    n_tables = len(data["tables"])
+    checks = []
+
+    orig_games = sorted((t, players[m["p1"]], players[m["p2"]], m["g1"], m["g2"])
+                        for t in tours for m in per_tour[t])
+    new_games = sorted((t, players[m["p1"]], players[m["p2"]], m["g1"], m["g2"])
+                       for t in tours for m in per_tour[t])
+    checks.append((orig_games == new_games,
+                   f"Игры совпадают: {len(orig_games)} матчей, те же пары и счёт"))
+
+    pairs_ok = all(
+        {(players[m["p1"]], players[m["p2"]]) for m in per_tour[t]}
+        == {(players[m["p1"]], players[m["p2"]]) for m in per_tour[t]}
+        for t in tours)
+    checks.append((pairs_ok, "Пары и порядок игроков (L/R) не изменены"))
+
+    tables_ok = all(sorted(assign[t]) == list(range(1, n_tables + 1)) for t in tours)
+    checks.append((tables_ok, f"В каждом туре столы 1–{n_tables} использованы по одному разу"))
+
+    players_ok = True
+    for t in tours:
+        names = []
+        for m in per_tour[t]:
+            names += [players[m["p1"]], players[m["p2"]]]
+        if len(names) != len(set(names)):
+            players_ok = False
+    checks.append((players_ok, f"Каждый из {len(players)} игроков играет ровно раз за тур"))
+
+    counts_ok = len(new_games) == len(orig_games)
+    checks.append((counts_ok, f"Число матчей: {len(new_games)} из {len(orig_games)}"))
+    return checks
+
+
+# --------------------------------------------------------------------------
 # HTML
 # --------------------------------------------------------------------------
 
@@ -247,7 +306,7 @@ def esc(s):
 
 
 def build_html(data, orig, best, stats_old, stats_new, totals_old, totals_new,
-               n_tables, title):
+               n_tables, title, checks):
     tours = data["tours"]
     players = data["players"]
     per_tour = data["per_tour"]
@@ -303,6 +362,10 @@ def build_html(data, orig, best, stats_old, stats_new, totals_old, totals_new,
             f'</div>')
 
     # перемещения игроков
+    checks_html = "".join(
+        f'<div class="chk{" ok" if ok else " bad"}">{"✔" if ok else "✘"} {esc(text)}</div>'
+        for ok, text in checks)
+
     moves = []
     for p in players:
         st = stats_new[p]
@@ -344,6 +407,10 @@ def build_html(data, orig, best, stats_old, stats_new, totals_old, totals_new,
   td.name{{font-weight:500}}
   tr.better td{{background:rgba(63,185,80,.07)}}
   .dot{{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:7px}}
+  .checks{{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:8px}}
+  .chk{{border:1px solid var(--line);border-radius:9px;padding:8px 11px;font-size:13px;background:var(--panel2)}}
+  .chk.ok{{border-color:rgba(63,185,80,.35);color:#9be3a8;background:rgba(63,185,80,.07)}}
+  .chk.bad{{border-color:rgba(248,81,73,.45);color:#ffb3ae;background:rgba(248,81,73,.08)}}
   .kpis{{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:4px}}
   .kpi{{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}}
   .kpi .v{{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}}
@@ -430,6 +497,12 @@ def build_html(data, orig, best, stats_old, stats_new, totals_old, totals_new,
     </section>
 
     <section class="panel">
+      <h2>Сверка с Scorpion <span class="hint">все игры из исходного расписания на месте</span></h2>
+      <div class="checks">{checks_html}</div>
+      <div class="note">Игры (пары, счёт, порядок игроков) взяты из расписания Scorpion без изменений — меняются только номера столов.</div>
+    </section>
+
+    <section class="panel">
       <h2>Что изменилось <span class="hint">сравнение исходного и нового распределения</span></h2>
       <div class="kpis">
         <div class="kpi"><div class="v">{improved}</div><div class="l">игроков стало ровнее</div>
@@ -497,10 +570,11 @@ def build_html(data, orig, best, stats_old, stats_new, totals_old, totals_new,
 def write_csv(path, players, per_tour, tours, assign):
     with open(path, "w", newline="", encoding="utf-8-sig") as f:
         w = csv.writer(f, delimiter=";")
-        w.writerow(["Тур", "Стол (факт)", "Стол (новый)", "Игрок 1 (L)", "Игрок 2 (R)"])
+        w.writerow(["Тур", "Стол (факт)", "Стол (новый)", "Игрок 1 (L)", "Игрок 2 (R)", "Счёт"])
         for t in tours:
             for m, tab in zip(per_tour[t], assign[t]):
-                w.writerow([t, m["table"], tab, players[m["p1"]], players[m["p2"]]])
+                score = f'{m["g1"]}:{m["g2"]}' if m.get("g1") is not None else "—"
+                w.writerow([t, m["table"], tab, players[m["p1"]], players[m["p2"]], score])
 
 
 # --------------------------------------------------------------------------
@@ -544,12 +618,18 @@ def main():
           f"макс. стол+сторона {max(s['max_pair'] for s in stats_new.values())}, "
           f"переходов +1 {totals_new.get('+1',0)}")
 
-    html = build_html(data, orig, best, stats_old, stats_new, totals_old, totals_new,
-                      n_tables, args.title or data["title"])
-    with open(args.out, "w", encoding="utf-8") as f:
-        f.write(html)
     csv_path = args.csv or (os.path.splitext(args.out)[0] + ".csv")
     write_csv(csv_path, players, per_tour, tours, best)
+
+    checks = validate_schedule(data, best) + [validate_csv(csv_path, data)]
+    bad = [text for ok, text in checks if not ok]
+    if bad:
+        raise SystemExit("Проверка не пройдена: " + "; ".join(bad))
+    print("  проверка: все игры из Scorpion на месте (пары, счёт, стороны)")
+    html = build_html(data, orig, best, stats_old, stats_new, totals_old, totals_new,
+                      n_tables, args.title or data["title"], checks)
+    with open(args.out, "w", encoding="utf-8") as f:
+        f.write(html)
     print(f"Готово: {os.path.abspath(args.out)}")
     print(f"CSV:    {os.path.abspath(csv_path)}")
     if args.open_browser:

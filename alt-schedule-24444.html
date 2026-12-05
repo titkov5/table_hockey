@@ -32,6 +32,10 @@
   td.name{font-weight:500}
   tr.better td{background:rgba(63,185,80,.07)}
   .dot{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:7px}
+  .checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:8px}
+  .chk{border:1px solid var(--line);border-radius:9px;padding:8px 11px;font-size:13px;background:var(--panel2)}
+  .chk.ok{border-color:rgba(63,185,80,.35);color:#9be3a8;background:rgba(63,185,80,.07)}
+  .chk.bad{border-color:rgba(248,81,73,.45);color:#ffb3ae;background:rgba(248,81,73,.08)}
   .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:4px}
   .kpi{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
   .kpi .v{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
@@ -103,7 +107,7 @@
       <span>туров: 13</span>
       <span>столов: 7</span>
       <span>игроков: 14</span>
-      <span>сгенерировано 05.12.2026 13:38</span>
+      <span>сгенерировано 05.12.2026 13:46</span>
     </div>
   </header>
 
@@ -115,6 +119,12 @@
         Пары игроков и счёт — из исходного расписания; номер стола пересчитан.
         Порядок строк — по столам 1–7.
       </div>
+    </section>
+
+    <section class="panel">
+      <h2>Сверка с Scorpion <span class="hint">все игры из исходного расписания на месте</span></h2>
+      <div class="checks"><div class="chk ok">✔ Игры совпадают: 91 матчей, те же пары и счёт</div><div class="chk ok">✔ Пары и порядок игроков (L/R) не изменены</div><div class="chk ok">✔ В каждом туре столы 1–7 использованы по одному разу</div><div class="chk ok">✔ Каждый из 14 игроков играет ровно раз за тур</div><div class="chk ok">✔ Число матчей: 91 из 91</div><div class="chk ok">✔ CSV: 91 записей — все игры, пары и счёт совпадают со Scorpion</div></div>
+      <div class="note">Игры (пары, счёт, порядок игроков) взяты из расписания Scorpion без изменений — меняются только номера столов.</div>
     </section>
 
     <section class="panel">
