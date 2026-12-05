@@ -37,6 +37,11 @@ python3 scripts/qualification_analytics.py --stage 24446 \
   --no-split --leagues 24444,24445 \
   -o pervaya-liga-analytics.html --no-open
 
+echo "→ альтернативное расписание столов (квалификация)…"
+python3 scripts/alt_schedule.py "https://th.sportscorpion.com/rus/tournament/stage/24444/matches/" \
+  --title "Кубок Самарской федерации НХ — Квалификация" \
+  --iters 100000 --seed 7 --no-open -o alt-schedule-24444.html
+
 echo "→ сводка по лигам…"
 python3 scripts/leagues_summary.py --no-open
 
