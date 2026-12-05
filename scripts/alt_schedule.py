@@ -273,26 +273,32 @@ def build_html(data, orig, best, stats_old, stats_new, totals_old, totals_new,
     chi_old = chi2_balance(stats_old, n_tables, n_tours)
     chi_new = chi2_balance(stats_new, n_tables, n_tours)
 
-    # расписание по турам
+    # расписание по турам — в форме таблиц Scorpion
     tour_blocks = []
     for t in tours:
-        cards = []
+        rows = []
         order = sorted(range(len(per_tour[t])), key=lambda j: best[t][j])
         for j in order:
             m = per_tour[t][j]
             tab = best[t][j]
-            old_tab = m["table"]
             p1, p2 = players[m["p1"]], players[m["p2"]]
-            same = (tab == old_tab)
-            old_html = "" if same else f' <span class="old">было {old_tab}</span>'
-            cards.append(
-                f'<div class="tcard{" same" if same else ""}">'
-                f'<div class="tno">Стол {tab}{old_html}</div>'
-                f'<div class="pp"><span class="side">L</span> {esc(p1)}</div>'
-                f'<div class="pp"><span class="side">R</span> {esc(p2)}</div>'
-                f'</div>')
+            g1, g2 = m.get("g1"), m.get("g2")
+            played = g1 is not None and g2 is not None
+            score = f"{g1} : {g2}" if played else "—"
+            w1 = " win" if played and g1 > g2 else ""
+            w2 = " win" if played and g2 > g1 else ""
+            rows.append(
+                f'<tr><td class="tno2">{tab}</td>'
+                f'<td class="mname1{w1}">{esc(p1)}</td>'
+                f'<td class="sep">-</td>'
+                f'<td class="mname2{w2}">{esc(p2)}</td>'
+                f'<td class="score">{score}</td></tr>')
         tour_blocks.append(
-            f'<section class="tour"><h3>Тур {t}</h3><div class="tgrid">{"".join(cards)}</div></section>')
+            f'<div class="tour">'
+            f'<div class="subheader">Тур {t}</div>'
+            f'<table class="gr"><thead><tr><th class="tht">Стол</th>'
+            f'<th colspan="4">Группа 1</th></tr></thead><tbody>{"".join(rows)}</tbody></table>'
+            f'</div>')
 
     # перемещения игроков
     moves = []
@@ -341,15 +347,23 @@ def build_html(data, orig, best, stats_old, stats_new, totals_old, totals_new,
   .kpi .v{{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}}
   .kpi .l{{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.4px;margin-top:2px}}
   .kpi .s{{color:#71809a;font-size:11px;margin-top:3px}}
-  .tour{{margin-bottom:16px}}
-  .tour h3{{margin:0 0 8px;font-size:14px;color:#c5d2e2}}
-  .tgrid{{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}}
-  .tcard{{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:8px 10px;font-size:13px}}
-  .tcard.same{{opacity:.6}}
-  .tcard .tno{{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px}}
-  .tcard .old{{color:#5d6b7d;font-size:10px;text-transform:none;letter-spacing:0}}
-  .tcard .pp{{padding:2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
-  .tcard .side{{display:inline-block;width:16px;color:#71809a;font-size:11px;font-weight:700}}
+  .sched{{display:block}}
+  .tour{{margin-bottom:18px}}
+  .subheader{{margin:0 0 8px;color:#cfd9e6;font-size:13px;font-weight:600;letter-spacing:.3px;
+    background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:7px 11px}}
+  table.gr{{width:100%;border-collapse:collapse;font-size:13.5px;margin-bottom:16px;
+    background:var(--panel2);border:1px solid var(--line);border-radius:10px;overflow:hidden}}
+  table.gr th,table.gr td{{padding:7px 10px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}}
+  table.gr th{{background:rgba(88,166,255,.07);color:#a9b7c9;font-weight:600;font-size:12px;letter-spacing:.3px}}
+  table.gr thead tr:first-child th:first-child{{width:52px;text-align:center}}
+  table.gr .tht{{text-align:center}}
+  table.gr td.tno2{{text-align:center;font-weight:700;color:#cfe4ff;width:52px}}
+  table.gr td.sep{{width:16px;text-align:center;color:#5d6b7d}}
+  table.gr td.mname1,table.gr td.mname2{{width:38%}}
+  table.gr td.win{{color:#9be3a8;font-weight:600}}
+  table.gr td.score{{width:64px;text-align:center;font-variant-numeric:tabular-nums;font-weight:600;color:#e6edf3}}
+  table.gr tbody tr:last-child td{{border-bottom:0}}
+  table.gr tbody tr:hover{{background:rgba(255,255,255,.03)}}
   .mrow{{display:grid;grid-template-columns:220px 1fr;gap:10px;padding:4px 0;border-bottom:1px dashed rgba(255,255,255,.05)}}
   .mrow:last-child{{border:0}}
   .mname{{font-size:13px;color:#c5d2e2}}
@@ -388,6 +402,15 @@ def build_html(data, orig, best, stats_old, stats_new, totals_old, totals_new,
   </header>
 
   <main>
+    <section class="panel">
+      <h2>Расписание по турам <span class="hint">как на сайте Scorpion: стол, пара, счёт</span></h2>
+      <div class="sched">{"".join(tour_blocks)}</div>
+      <div class="note">
+        Пары игроков и счёт — из исходного расписания; номер стола пересчитан.
+        Порядок строк — по столам 1–7.
+      </div>
+    </section>
+
     <section class="panel">
       <h2>Что изменилось <span class="hint">сравнение исходного и нового распределения</span></h2>
       <div class="kpis">
@@ -428,11 +451,6 @@ def build_html(data, orig, best, stats_old, stats_new, totals_old, totals_new,
         <tbody>{"".join(rows)}</tbody>
       </table>
       </div>
-    </section>
-
-    <section class="panel">
-      <h2>Расписание по турам <span class="hint">серые — стол не изменился; «было N» — прежний номер</span></h2>
-      {"".join(tour_blocks)}
     </section>
 
     <section class="panel">
