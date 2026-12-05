@@ -300,6 +300,18 @@ def build_html(data, orig, best, stats_old, stats_new, totals_old, totals_new,
             f'<th colspan="4">Группа 1</th></tr></thead><tbody>{"".join(rows)}</tbody></table>'
             f'</div>')
 
+    # фактические тур/стол для каждой пары
+    facts = []
+    for t in tours:
+        for j, m in enumerate(per_tour[t]):
+            facts.append((t, m["table"], players[m["p1"]], players[m["p2"]], best[t][j]))
+    facts.sort(key=lambda x: (x[0], x[1]))
+    fact_rows = "".join(
+        f'<tr><td class="c">{t}</td><td class="c">{old_tab}</td>'
+        f'<td class="pair">{esc(p1)} — {esc(p2)}</td>'
+        f'<td class="c new">{new_tab}</td></tr>'
+        for t, old_tab, p1, p2, new_tab in facts)
+
     # перемещения игроков
     moves = []
     for p in players:
@@ -358,12 +370,24 @@ def build_html(data, orig, best, stats_old, stats_new, totals_old, totals_new,
   table.gr thead tr:first-child th:first-child{{width:52px;text-align:center}}
   table.gr .tht{{text-align:center}}
   table.gr td.tno2{{text-align:center;font-weight:700;color:#cfe4ff;width:52px}}
-  table.gr td.sep{{width:16px;text-align:center;color:#5d6b7d}}
-  table.gr td.mname1,table.gr td.mname2{{width:38%}}
+  table.gr td.sep{{width:8px;text-align:center;color:#5d6b7d;padding-left:2px;padding-right:2px}}
+  table.gr td.mname1{{width:36%;text-align:right;padding-right:6px}}
+  table.gr td.mname2{{width:36%;text-align:left;padding-left:6px}}
   table.gr td.win{{color:#9be3a8;font-weight:600}}
   table.gr td.score{{width:64px;text-align:center;font-variant-numeric:tabular-nums;font-weight:600;color:#e6edf3}}
   table.gr tbody tr:last-child td{{border-bottom:0}}
   table.gr tbody tr:hover{{background:rgba(255,255,255,.03)}}
+  .table-scroll{{overflow-x:auto}}
+  table.facts{{width:100%;border-collapse:collapse;font-size:13.5px;
+    background:var(--panel2);border:1px solid var(--line);border-radius:10px;overflow:hidden}}
+  table.facts th,table.facts td{{padding:6px 10px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}}
+  table.facts th{{background:rgba(88,166,255,.07);color:#a9b7c9;font-weight:600;font-size:12px;letter-spacing:.3px}}
+  table.facts th.pairh{{text-align:left}}
+  table.facts td.c{{width:90px;font-variant-numeric:tabular-nums;color:#c5d2e2}}
+  table.facts td.pair{{text-align:left;font-weight:500;color:#dfe8f4}}
+  table.facts td.new{{color:#9be3a8;font-weight:600}}
+  table.facts tbody tr:last-child td{{border-bottom:0}}
+  table.facts tbody tr:hover{{background:rgba(255,255,255,.03)}}
   .mrow{{display:grid;grid-template-columns:220px 1fr;gap:10px;padding:4px 0;border-bottom:1px dashed rgba(255,255,255,.05)}}
   .mrow:last-child{{border:0}}
   .mname{{font-size:13px;color:#c5d2e2}}
@@ -409,6 +433,17 @@ def build_html(data, orig, best, stats_old, stats_new, totals_old, totals_new,
         Пары игроков и счёт — из исходного расписания; номер стола пересчитан.
         Порядок строк — по столам 1–7.
       </div>
+    </section>
+
+    <section class="panel">
+      <h2>Где пара играла на самом деле <span class="hint">тур и стол по факту; «новый» — стол в этом расписании</span></h2>
+      <div class="table-scroll">
+        <table class="facts">
+          <thead><tr><th>Тур</th><th>Стол (факт)</th><th class="pairh">Пара</th><th>Новый стол</th></tr></thead>
+          <tbody>{fact_rows}</tbody>
+        </table>
+      </div>
+      <div class="note">Сортировка — по фактическим турам и столам. Эта таблица показывает, где пара реально встречалась на турнире.</div>
     </section>
 
     <section class="panel">
@@ -479,10 +514,10 @@ def build_html(data, orig, best, stats_old, stats_new, totals_old, totals_new,
 def write_csv(path, players, per_tour, tours, assign):
     with open(path, "w", newline="", encoding="utf-8-sig") as f:
         w = csv.writer(f, delimiter=";")
-        w.writerow(["Тур", "Стол", "Игрок 1 (L)", "Игрок 2 (R)"])
+        w.writerow(["Тур", "Стол (факт)", "Стол (новый)", "Игрок 1 (L)", "Игрок 2 (R)"])
         for t in tours:
             for m, tab in zip(per_tour[t], assign[t]):
-                w.writerow([t, tab, players[m["p1"]], players[m["p2"]]])
+                w.writerow([t, m["table"], tab, players[m["p1"]], players[m["p2"]]])
 
 
 # --------------------------------------------------------------------------
