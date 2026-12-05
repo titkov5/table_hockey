@@ -31,7 +31,7 @@ from datetime import datetime
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import scorpion_rounds as sr  # noqa: E402
 
-BACK_LINK = ('<a href="kubok.html" style="position:fixed;right:16px;bottom:16px;z-index:999;'
+BACK_LINK = ('<a class="noprint" href="kubok.html" style="position:fixed;right:16px;bottom:16px;z-index:999;'
              'background:#1c232d;border:1px solid #2a3442;color:#cfe4ff;'
              'font:600 12.5px/1 -apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,sans-serif;'
              'padding:9px 13px;border-radius:999px;text-decoration:none;'
@@ -473,9 +473,10 @@ def build_html(data, orig, best, stats_old, stats_new, totals_old, totals_new,
     body{{background:#fff;color:#000;font-size:11px}}
     .noprint,.back{{display:none !important}}
     header.top{{padding:0 0 6px}}
-    h1{{font-size:18px;margin-bottom:4px}}
-    .lead{{font-size:11px;color:#333;margin-bottom:4px}}
-    .meta{{font-size:10px;color:#666;margin-top:4px}}
+    h1{{font-size:18px;margin-bottom:8px}}
+    .lead,.meta,.actions{{display:none !important}}
+    .panel h2{{display:none}}
+    .note,.hint,footer{{display:none !important}}
     .wrap{{max-width:none;padding:0}}
     main{{padding:6px 0}}
     .panel{{border:0;padding:0;margin:0 0 8px;background:#fff}}
