@@ -66,7 +66,22 @@ git add -A && git commit -m "Обновить данные" && git push
 столов на один. Инструмент минимизирует отклонения, а не гарантирует идеал.
 
 Запуск: `python3 scripts/alt_schedule.py <URL> -o alt-schedule.html`
-(параметры `--iters`, `--seed`, `--title`, `--file`, `--json`).
+(параметры `--iters`, `--seed`, `--title`, `--file`, `--json`, `--group`).
+
+Если в квалификации несколько групп: `--list-groups` покажет их, а
+`--group N` (или `--group «часть названия»`) выберет нужную — для каждой
+группы генерируется отдельная страница.
+
+Пример для нового этапа (когда появится расписание):
+
+```
+python3 scripts/alt_schedule.py \
+  "https://th.sportscorpion.com/rus/tournament/stage/24566/matches/" \
+  --title "3 этап Чемпионата Куйбышева 26/27 — Квалификация" \
+  --group 1 -o alt-schedule-24566.html
+```
+
+Затем PDF (Chrome) — как описано ниже.
 
 Страница умеет печататься (кнопка «Печать», печатные стили) и даёт скачать CSV.
 PDF собирается из готового HTML через Chrome:

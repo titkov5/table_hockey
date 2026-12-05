@@ -61,6 +61,8 @@ def fetch_html(url, timeout=30):
 
 def load_schedule(args):
     if args.json:
+        if args.list_groups:
+            raise SystemExit("--list-groups доступен только для страницы этапа")
         d = json.load(open(args.json, encoding="utf-8"))
         players = d["players"]
         matches = d["matches"]
@@ -71,9 +73,39 @@ def load_schedule(args):
             raise SystemExit("нужен URL этапа, --file или --json")
         raw = open(args.file, encoding="utf-8", errors="replace").read() if args.file \
             else fetch_html(args.source)
+        if "Расписание матчей не занесено" in raw:
+            raise SystemExit("На этом этапе расписание ещё не заведено — "
+                             "сначала организаторы должны внести туры и пары на Scorpion.")
         raw = raw.replace("&nbsp;", " ").replace("\xa0", " ")
         title, groups = sr.parse_matches_page(raw)
-        g = groups[0]
+        if not groups:
+            raise SystemExit("На странице нет групп/туров — расписание ещё не заведено.")
+        group_names = [g.get("name") or f"Группа {i+1}" for i, g in enumerate(groups)]
+        if args.list_groups:
+            for i, name in enumerate(group_names, 1):
+                print(f"{i}: {name}")
+            raise SystemExit(0)
+        if args.group is None:
+            if len(groups) > 1:
+                print("Внимание: на этапе несколько групп — беру первую. "
+                      "Доступные группы: " + ", ".join(f"{i}:{n}" for i, n in enumerate(group_names, 1)))
+                print("Укажите --group N или --group «часть названия» для другой группы.")
+            g = groups[0]
+        else:
+            sel = args.group.strip()
+            if sel.isdigit():
+                idx = int(sel) - 1
+                if not (0 <= idx < len(groups)):
+                    raise SystemExit(f"Нет группы {sel}. Доступно: {len(groups)}")
+                g = groups[idx]
+            else:
+                matches_g = [x for x in groups if sel.lower() in (x.get("name") or "").lower()]
+                if not matches_g:
+                    raise SystemExit(f"Не нашёл группу по «{sel}». Доступные: " + ", ".join(group_names))
+                g = matches_g[0]
+            if len(groups) > 1:
+                title = f"{title} · {g.get('name') or sel}"
+        print(f"  группа: {g.get('name') or '1'}")
         players = g["players"]
         matches = [{"tour": m["tour"], "table": m["table"], "p1": m["p1"],
                     "p2": m["p2"], "g1": m["g1"], "g2": m["g2"]}
@@ -624,6 +656,8 @@ def main():
     ap.add_argument("source", nargs="?", help="URL страницы «Расписание и результаты»")
     ap.add_argument("--file", help="сохранённая страница")
     ap.add_argument("--json", help="готовый JSON {players, matches}")
+    ap.add_argument("--group", help="группа: номер (1,2,…) или часть названия")
+    ap.add_argument("--list-groups", action="store_true", help="показать группы и выйти")
     ap.add_argument("--title", help="подпись этапа")
     ap.add_argument("-o", "--out", default="alt-schedule.html")
     ap.add_argument("--csv", help="путь к CSV (по умолчанию рядом с HTML)")
