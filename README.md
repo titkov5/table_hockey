@@ -19,7 +19,7 @@
 | `qualification-analytics.html` | аналитика квалификации |
 | `pervaya-liga-analytics.html` | аналитика Первой лиги |
 | `leagues-summary.html` | сводка по всем лигам |
-| `alt-schedule-24444.html` | альтернативное расписание столов квалификации (+ CSV) |
+| `alt-schedule-24444.html` | альтернативное расписание столов квалификации (+ CSV, PDF) |
 
 ## Как это устроено
 

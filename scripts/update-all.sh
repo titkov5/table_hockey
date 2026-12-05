@@ -42,6 +42,15 @@ python3 scripts/alt_schedule.py "https://th.sportscorpion.com/rus/tournament/sta
   --title "Кубок Самарской федерации НХ — Квалификация" \
   --iters 100000 --seed 7 --no-open -o alt-schedule-24444.html
 
+CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+if [ -x "$CHROME" ]; then
+  echo "→ PDF расписания…"
+  "$CHROME" --headless=new --disable-gpu --no-sandbox --no-pdf-header-footer \
+    --user-data-dir=/tmp/dsh-chrome-schedule-pdf \
+    --print-to-pdf="$(pwd)/alt-schedule-24444.pdf" \
+    "file://$(pwd)/alt-schedule-24444.html" >/dev/null 2>&1 || true
+fi
+
 echo "→ сводка по лигам…"
 python3 scripts/leagues_summary.py --no-open
 

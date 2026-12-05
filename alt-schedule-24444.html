@@ -21,6 +21,11 @@
   h1{margin:0 0 8px;font-size:27px;font-weight:700;letter-spacing:-.2px}
   .lead{color:var(--muted);font-size:14.5px;max-width:900px}
   .meta{color:#71809a;font-size:12.5px;margin-top:10px;display:flex;flex-wrap:wrap;gap:4px 14px}
+  .actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+  .btn{display:inline-block;background:var(--panel2);color:var(--text);border:1px solid var(--line);
+    border-radius:9px;padding:8px 13px;font:600 13px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    cursor:pointer;text-decoration:none}
+  .btn:hover{border-color:rgba(88,166,255,.5);background:rgba(88,166,255,.08);text-decoration:none}
   main{padding:18px 0 40px}
   .panel{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:15px 16px 17px;margin-bottom:16px}
   h2{margin:0 0 12px;font-size:15px;font-weight:600}
@@ -86,9 +91,31 @@
     .panel{padding:12px 12px 14px}
   }
   @media print{
-    body{background:#fff;color:#000}
-    .tcard,.panel,.kpi{border-color:#ccc;background:#fff}
-    header.top .back{display:none}
+    @page{size:A4;margin:12mm 10mm}
+    body{background:#fff;color:#000;font-size:11px}
+    .noprint,.back{display:none !important}
+    header.top{padding:0 0 6px}
+    h1{font-size:18px;margin-bottom:4px}
+    .lead{font-size:11px;color:#333;margin-bottom:4px}
+    .meta{font-size:10px;color:#666;margin-top:4px}
+    .wrap{max-width:none;padding:0}
+    main{padding:6px 0}
+    .panel{border:0;padding:0;margin:0 0 8px;background:#fff}
+    h2{font-size:12px;margin:0 0 6px}
+    .sched{display:block}
+    .tour{break-inside:avoid;page-break-inside:avoid;margin-bottom:10px}
+    .subheader{background:#eee;border-color:#ccc;color:#000;font-size:10px;padding:3px 7px;margin-bottom:4px}
+    table.gr{background:#fff;border-color:#bbb;font-size:10.5px;margin-bottom:0}
+    table.gr th{background:#f1f1f1;color:#333;font-size:9.5px}
+    table.gr th,table.gr td{padding:3px 6px;border-bottom:1px solid #ddd}
+    table.gr td.tno2{color:#000}
+    table.gr td.score{color:#000}
+    table.gr td.fact{color:#666;font-size:9px;width:110px}
+    table.gr td.mname1.win,table.gr td.mname2.win{color:#000;font-weight:700}
+    table.gr td.mname1,table.gr td.mname2{color:#000;width:auto}
+    table.gr th.tht{width:40px}
+    table.gr td.sep{color:#999}
+    footer{display:none}
   }
 </style>
 </head>
@@ -107,7 +134,12 @@
       <span>туров: 13</span>
       <span>столов: 7</span>
       <span>игроков: 14</span>
-      <span>сгенерировано 05.12.2026 13:46</span>
+      <span>сгенерировано 05.12.2026 13:55</span>
+    </div>
+    <div class="actions noprint">
+      <button class="btn" type="button" onclick="window.print()">🖨 Печать</button>
+      <a class="btn" href="alt-schedule-24444.pdf" download>⬇ Скачать PDF</a>
+      <a class="btn" href="alt-schedule-24444.csv" download>⬇ Скачать CSV</a>
     </div>
   </header>
 
@@ -121,13 +153,13 @@
       </div>
     </section>
 
-    <section class="panel">
+    <section class="panel noprint">
       <h2>Сверка с Scorpion <span class="hint">все игры из исходного расписания на месте</span></h2>
       <div class="checks"><div class="chk ok">✔ Игры совпадают: 91 матчей, те же пары и счёт</div><div class="chk ok">✔ Пары и порядок игроков (L/R) не изменены</div><div class="chk ok">✔ В каждом туре столы 1–7 использованы по одному разу</div><div class="chk ok">✔ Каждый из 14 игроков играет ровно раз за тур</div><div class="chk ok">✔ Число матчей: 91 из 91</div><div class="chk ok">✔ CSV: 91 записей — все игры, пары и счёт совпадают со Scorpion</div></div>
       <div class="note">Игры (пары, счёт, порядок игроков) взяты из расписания Scorpion без изменений — меняются только номера столов.</div>
     </section>
 
-    <section class="panel">
+    <section class="panel noprint">
       <h2>Что изменилось <span class="hint">сравнение исходного и нового распределения</span></h2>
       <div class="kpis">
         <div class="kpi"><div class="v">11</div><div class="l">игроков стало ровнее</div>
@@ -151,7 +183,7 @@
       </div>
     </section>
 
-    <section class="panel">
+    <section class="panel noprint">
       <h2>Повторы по игрокам</h2>
       <div style="overflow-x:auto">
       <table>
@@ -169,7 +201,7 @@
       </div>
     </section>
 
-    <section class="panel">
+    <section class="panel noprint">
       <h2>Как двигались игроки <span class="hint">⟳ — отдых на столе 7, ↺ — переход с 7 на 1</span></h2>
       <div class="mrow"><div class="mname"><span class="dot" style="background:#58a6ff"></span>Сергей Марочкин</div><div class="mseq">2 → 1 → 4 → 7 → 3 → 2 → 6 → 6 → 4 → 5 → 6 → 5 → 3</div></div><div class="mrow"><div class="mname"><span class="dot" style="background:#f0883e"></span>Иван Кольцов</div><div class="mseq">2 → 7 → 6 → 4 → 5 → 3 → 5 → 4 → 1 → 2 → 3 → 7 → 6</div></div><div class="mrow"><div class="mname"><span class="dot" style="background:#3fb950"></span>Руслан Гареев</div><div class="mseq">1 → 2 → 3 → 4 → 4 → 5 → 6 → 7 → 2 → 3 → 1 → 1 → 5</div></div><div class="mrow"><div class="mname"><span class="dot" style="background:#f85149"></span>Андрей Герасимов</div><div class="mseq">1 → 3 → 2 → 5 → 2 → 4 → 3 → 1 → 4 → 6 → 5 → 7 → 7⟳</div></div><div class="mrow"><div class="mname"><span class="dot" style="background:#bc8cff"></span>Александр Раскоша</div><div class="mseq">3 → 4 → 7 → 7⟳ → 1↺ → 6 → 7 → 1↺ → 3 → 2 → 4 → 2 → 5</div></div><div class="mrow"><div class="mname"><span class="dot" style="background:#d29922"></span>Елена Кольцова</div><div class="mseq">3 → 1 → 2 → 3 → 5 → 1 → 4 → 5 → 6 → 3 → 7 → 6 → 4</div></div><div class="mrow"><div class="mname"><span class="dot" style="background:#39c5cf"></span>Михаил Верник</div><div class="mseq">4 → 5 → 6 → 1 → 2 → 5 → 7 → 5 → 7 → 4 → 6 → 3 → 1</div></div><div class="mrow"><div class="mname"><span class="dot" style="background:#ff7b72"></span>Дмитрий Грачев</div><div class="mseq">4 → 2 → 1 → 3 → 6 → 7 → 1↺ → 2 → 3 → 7 → 5 → 5 → 6</div></div><div class="mrow"><div class="mname"><span class="dot" style="background:#a5d6ff"></span>Иван Титков</div><div class="mseq">5 → 6 → 5 → 2 → 1 → 2 → 3 → 7 → 6 → 7 → 3 → 4 → 1</div></div><div class="mrow"><div class="mname"><span class="dot" style="background:#7ee787"></span>Леонид Биктулов</div><div class="mseq">5 → 4 → 4 → 5 → 6 → 3 → 2 → 3 → 7 → 1↺ → 7 → 1↺ → 2</div></div><div class="mrow"><div class="mname"><span class="dot" style="background:#ffa657"></span>Антон Кульмяков</div><div class="mseq">6 → 7 → 5 → 1 → 4 → 7 → 4 → 3 → 5 → 6 → 2 → 2 → 3</div></div><div class="mrow"><div class="mname"><span class="dot" style="background:#d2a8ff"></span>Захар Герасимов</div><div class="mseq">6 → 5 → 3 → 6 → 7 → 1↺ → 2 → 2 → 1 → 5 → 4 → 4 → 7</div></div><div class="mrow"><div class="mname"><span class="dot" style="background:#56d364"></span>Андрей Чугуев</div><div class="mseq">7 → 3 → 1 → 2 → 7 → 6 → 5 → 6 → 5 → 4 → 1 → 6 → 2</div></div><div class="mrow"><div class="mname"><span class="dot" style="background:#ff9bce"></span>Василиса Марочкина</div><div class="mseq">7 → 6 → 7 → 6 → 3 → 4 → 1 → 4 → 2 → 1 → 2 → 3 → 4</div></div>
     </section>

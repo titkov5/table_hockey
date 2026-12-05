@@ -312,6 +312,9 @@ def build_html(data, orig, best, stats_old, stats_new, totals_old, totals_new,
     per_tour = data["per_tour"]
     color = {p: PALETTE[i % len(PALETTE)] for i, p in enumerate(players)}
     n_tours = len(tours)
+    base_name = os.path.splitext(os.path.basename(data["out"]))[0]
+    pdf_name = base_name + ".pdf"
+    csv_name = base_name + ".csv"
 
     # сравнение
     rows = []
@@ -396,6 +399,11 @@ def build_html(data, orig, best, stats_old, stats_new, totals_old, totals_new,
   h1{{margin:0 0 8px;font-size:27px;font-weight:700;letter-spacing:-.2px}}
   .lead{{color:var(--muted);font-size:14.5px;max-width:900px}}
   .meta{{color:#71809a;font-size:12.5px;margin-top:10px;display:flex;flex-wrap:wrap;gap:4px 14px}}
+  .actions{{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}}
+  .btn{{display:inline-block;background:var(--panel2);color:var(--text);border:1px solid var(--line);
+    border-radius:9px;padding:8px 13px;font:600 13px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    cursor:pointer;text-decoration:none}}
+  .btn:hover{{border-color:rgba(88,166,255,.5);background:rgba(88,166,255,.08);text-decoration:none}}
   main{{padding:18px 0 40px}}
   .panel{{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:15px 16px 17px;margin-bottom:16px}}
   h2{{margin:0 0 12px;font-size:15px;font-weight:600}}
@@ -461,9 +469,31 @@ def build_html(data, orig, best, stats_old, stats_new, totals_old, totals_new,
     .panel{{padding:12px 12px 14px}}
   }}
   @media print{{
-    body{{background:#fff;color:#000}}
-    .tcard,.panel,.kpi{{border-color:#ccc;background:#fff}}
-    header.top .back{{display:none}}
+    @page{{size:A4;margin:12mm 10mm}}
+    body{{background:#fff;color:#000;font-size:11px}}
+    .noprint,.back{{display:none !important}}
+    header.top{{padding:0 0 6px}}
+    h1{{font-size:18px;margin-bottom:4px}}
+    .lead{{font-size:11px;color:#333;margin-bottom:4px}}
+    .meta{{font-size:10px;color:#666;margin-top:4px}}
+    .wrap{{max-width:none;padding:0}}
+    main{{padding:6px 0}}
+    .panel{{border:0;padding:0;margin:0 0 8px;background:#fff}}
+    h2{{font-size:12px;margin:0 0 6px}}
+    .sched{{display:block}}
+    .tour{{break-inside:avoid;page-break-inside:avoid;margin-bottom:10px}}
+    .subheader{{background:#eee;border-color:#ccc;color:#000;font-size:10px;padding:3px 7px;margin-bottom:4px}}
+    table.gr{{background:#fff;border-color:#bbb;font-size:10.5px;margin-bottom:0}}
+    table.gr th{{background:#f1f1f1;color:#333;font-size:9.5px}}
+    table.gr th,table.gr td{{padding:3px 6px;border-bottom:1px solid #ddd}}
+    table.gr td.tno2{{color:#000}}
+    table.gr td.score{{color:#000}}
+    table.gr td.fact{{color:#666;font-size:9px;width:110px}}
+    table.gr td.mname1.win,table.gr td.mname2.win{{color:#000;font-weight:700}}
+    table.gr td.mname1,table.gr td.mname2{{color:#000;width:auto}}
+    table.gr th.tht{{width:40px}}
+    table.gr td.sep{{color:#999}}
+    footer{{display:none}}
   }}
 </style>
 </head>
@@ -484,6 +514,11 @@ def build_html(data, orig, best, stats_old, stats_new, totals_old, totals_new,
       <span>игроков: {len(players)}</span>
       <span>сгенерировано {datetime.now().strftime("%d.%m.%Y %H:%M")}</span>
     </div>
+    <div class="actions noprint">
+      <button class="btn" type="button" onclick="window.print()">🖨 Печать</button>
+      <a class="btn" href="{pdf_name}" download>⬇ Скачать PDF</a>
+      <a class="btn" href="{csv_name}" download>⬇ Скачать CSV</a>
+    </div>
   </header>
 
   <main>
@@ -496,13 +531,13 @@ def build_html(data, orig, best, stats_old, stats_new, totals_old, totals_new,
       </div>
     </section>
 
-    <section class="panel">
+    <section class="panel noprint">
       <h2>Сверка с Scorpion <span class="hint">все игры из исходного расписания на месте</span></h2>
       <div class="checks">{checks_html}</div>
       <div class="note">Игры (пары, счёт, порядок игроков) взяты из расписания Scorpion без изменений — меняются только номера столов.</div>
     </section>
 
-    <section class="panel">
+    <section class="panel noprint">
       <h2>Что изменилось <span class="hint">сравнение исходного и нового распределения</span></h2>
       <div class="kpis">
         <div class="kpi"><div class="v">{improved}</div><div class="l">игроков стало ровнее</div>
@@ -526,7 +561,7 @@ def build_html(data, orig, best, stats_old, stats_new, totals_old, totals_new,
       </div>
     </section>
 
-    <section class="panel">
+    <section class="panel noprint">
       <h2>Повторы по игрокам</h2>
       <div style="overflow-x:auto">
       <table>
@@ -544,7 +579,7 @@ def build_html(data, orig, best, stats_old, stats_new, totals_old, totals_new,
       </div>
     </section>
 
-    <section class="panel">
+    <section class="panel noprint">
       <h2>Как двигались игроки <span class="hint">⟳ — отдых на столе 7, ↺ — переход с 7 на 1</span></h2>
       {"".join(moves)}
     </section>

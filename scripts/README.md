@@ -68,6 +68,11 @@ git add -A && git commit -m "Обновить данные" && git push
 Запуск: `python3 scripts/alt_schedule.py <URL> -o alt-schedule.html`
 (параметры `--iters`, `--seed`, `--title`, `--file`, `--json`).
 
+Страница умеет печататься (кнопка «Печать», печатные стили) и даёт скачать CSV.
+PDF собирается из готового HTML через Chrome:
+`"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new
+--no-pdf-header-footer --print-to-pdf=alt-schedule.pdf file:///путь/alt-schedule.html`.
+
 ## Новый турнир
 
 Когда у нового турнира появится расписание, страницы этапа собираются теми же
