@@ -276,7 +276,7 @@ def build_html(data, orig, best, stats_old, stats_new, totals_old, totals_new,
     # расписание по турам — в форме таблиц Scorpion
     tour_blocks = []
     for t in tours:
-        rows = []
+        match_rows = []
         order = sorted(range(len(per_tour[t])), key=lambda j: best[t][j])
         for j in order:
             m = per_tour[t][j]
@@ -287,30 +287,20 @@ def build_html(data, orig, best, stats_old, stats_new, totals_old, totals_new,
             score = f"{g1} : {g2}" if played else "—"
             w1 = " win" if played and g1 > g2 else ""
             w2 = " win" if played and g2 > g1 else ""
-            rows.append(
+            match_rows.append(
                 f'<tr><td class="tno2">{tab}</td>'
                 f'<td class="mname1{w1}">{esc(p1)}</td>'
                 f'<td class="sep">-</td>'
                 f'<td class="mname2{w2}">{esc(p2)}</td>'
-                f'<td class="score">{score}</td></tr>')
+                f'<td class="score">{score}</td>'
+                f'<td class="fact">тур {m["tour"]}, стол {m["table"]}</td></tr>')
         tour_blocks.append(
             f'<div class="tour">'
             f'<div class="subheader">Тур {t}</div>'
             f'<table class="gr"><thead><tr><th class="tht">Стол</th>'
-            f'<th colspan="4">Группа 1</th></tr></thead><tbody>{"".join(rows)}</tbody></table>'
+            f'<th colspan="4">Группа 1</th><th class="thf">scorpion</th></tr></thead>'
+            f'<tbody>{"".join(match_rows)}</tbody></table>'
             f'</div>')
-
-    # фактические тур/стол для каждой пары
-    facts = []
-    for t in tours:
-        for j, m in enumerate(per_tour[t]):
-            facts.append((t, m["table"], players[m["p1"]], players[m["p2"]], best[t][j]))
-    facts.sort(key=lambda x: (x[0], x[1]))
-    fact_rows = "".join(
-        f'<tr><td class="c">{t}</td><td class="c">{old_tab}</td>'
-        f'<td class="pair">{esc(p1)} — {esc(p2)}</td>'
-        f'<td class="c new">{new_tab}</td></tr>'
-        for t, old_tab, p1, p2, new_tab in facts)
 
     # перемещения игроков
     moves = []
@@ -377,6 +367,10 @@ def build_html(data, orig, best, stats_old, stats_new, totals_old, totals_new,
   table.gr td.score{{width:64px;text-align:center;font-variant-numeric:tabular-nums;font-weight:600;color:#e6edf3}}
   table.gr tbody tr:last-child td{{border-bottom:0}}
   table.gr tbody tr:hover{{background:rgba(255,255,255,.03)}}
+  table.gr td.fact{{width:150px;text-align:right;font-size:12px;color:#8d9bad;white-space:nowrap}}
+  table.gr th.thf{{text-align:right;padding-right:10px}}
+  table.gr tbody tr:last-child td{{border-bottom:0}}
+  table.gr tbody tr:hover{{background:rgba(255,255,255,.03)}}
   .table-scroll{{overflow-x:auto}}
   table.facts{{width:100%;border-collapse:collapse;font-size:13.5px;
     background:var(--panel2);border:1px solid var(--line);border-radius:10px;overflow:hidden}}
@@ -433,17 +427,6 @@ def build_html(data, orig, best, stats_old, stats_new, totals_old, totals_new,
         Пары игроков и счёт — из исходного расписания; номер стола пересчитан.
         Порядок строк — по столам 1–7.
       </div>
-    </section>
-
-    <section class="panel">
-      <h2>Где пара играла на самом деле <span class="hint">тур и стол по факту; «новый» — стол в этом расписании</span></h2>
-      <div class="table-scroll">
-        <table class="facts">
-          <thead><tr><th>Тур</th><th>Стол (факт)</th><th class="pairh">Пара</th><th>Новый стол</th></tr></thead>
-          <tbody>{fact_rows}</tbody>
-        </table>
-      </div>
-      <div class="note">Сортировка — по фактическим турам и столам. Эта таблица показывает, где пара реально встречалась на турнире.</div>
     </section>
 
     <section class="panel">
