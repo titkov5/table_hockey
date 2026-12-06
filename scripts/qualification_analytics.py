@@ -838,7 +838,7 @@ function renderChart() {
   const names = R.order, n = names.length, T = R.tours.length;
   const x = i => T > 1 ? PAD.l + i * (CH_W - PAD.l - PAD.r) / (T - 1) : (CH_W - PAD.l - PAD.r) / 2 + PAD.l;
   const y = p => n > 1 ? PAD.t + (p - 1) * (CH_H - PAD.t - PAD.b) / (n - 1) : (CH_H - PAD.t - PAD.b) / 2 + PAD.t;
-  const SLOT_STEP = 0.17;
+  const SLOT_STEP = 0.07;
   const ySlot = (nm, i) => y(R.pos[nm][i] + (R.slot ? R.slot[nm][i] * SLOT_STEP : 0));
   chartGeom = { x, y };
   const svg = svgEl('svg', { class: 'chart', viewBox: `0 0 ${CH_W} ${CH_H}` });
@@ -871,9 +871,9 @@ function renderChart() {
     svg.appendChild(svgEl('polyline', { points: pts, fill: 'none', stroke: color, 'stroke-width': 2,
       'stroke-linejoin': 'round', 'stroke-linecap': 'round', opacity: .95 }));
     R.pos[name].forEach((p, i) => {
-      const selDot = i === state.tourSel;
-      svg.appendChild(svgEl('circle', { cx: x(i), cy: ySlot(name, i), r: selDot ? 4.2 : 2.6, fill: color,
-        stroke: selDot ? '#0e1116' : 'none', 'stroke-width': selDot ? 1.4 : 0 }));
+      if (i !== state.tourSel) return;
+      svg.appendChild(svgEl('circle', { cx: x(i), cy: ySlot(name, i), r: 4.2, fill: color,
+        stroke: '#0e1116', 'stroke-width': 1.4 }));
     });
   }
   const hover = svgEl('g', { id: 'hoverLayer' });
