@@ -375,6 +375,7 @@ def analyze(data):
         series = []
         pts_series = []
         labels = []
+        slots = []
         for t in tours:
             s = stats_for(players, matches, upto=t)
             o = rank_order(players, s, matches, upto=t)
@@ -382,18 +383,20 @@ def analyze(data):
             by_pts = {}
             for n in o:
                 by_pts.setdefault(s[n]["pts"], []).append(n)
-            pos, lab = {}, {}
+            pos, lab, slot = {}, {}, {}
             start = 1
             for pts in sorted(by_pts, reverse=True):
                 grp = by_pts[pts]
                 end = start + len(grp) - 1
                 label = str(start) if start == end else f"{start}-{end}"
-                for n in grp:
+                for k, n in enumerate(grp):
                     pos[n] = start
                     lab[n] = label
+                    slot[n] = k
                 start = end + 1
             series.append(pos)
             labels.append(lab)
+            slots.append(slot)
             pts_series.append({n: s[n]["pts"] for n in players})
             rows = []
             for i, n in enumerate(o):
@@ -406,6 +409,7 @@ def analyze(data):
         race = {"tours": tours, "order": order,
                 "pos": {n: [series[k][n] for k in range(len(tours))] for n in order},
                 "label": {n: [labels[k][n] for k in range(len(tours))] for n in order},
+                "slot": {n: [slots[k][n] for k in range(len(tours))] for n in order},
                 "pts": {n: [pts_series[k][n] for k in range(len(tours))] for n in order}}
 
     return {
@@ -834,6 +838,8 @@ function renderChart() {
   const names = R.order, n = names.length, T = R.tours.length;
   const x = i => T > 1 ? PAD.l + i * (CH_W - PAD.l - PAD.r) / (T - 1) : (CH_W - PAD.l - PAD.r) / 2 + PAD.l;
   const y = p => n > 1 ? PAD.t + (p - 1) * (CH_H - PAD.t - PAD.b) / (n - 1) : (CH_H - PAD.t - PAD.b) / 2 + PAD.t;
+  const SLOT_STEP = 0.17;
+  const ySlot = (nm, i) => y(R.pos[nm][i] + (R.slot ? R.slot[nm][i] * SLOT_STEP : 0));
   chartGeom = { x, y };
   const svg = svgEl('svg', { class: 'chart', viewBox: `0 0 ${CH_W} ${CH_H}` });
   const cap = svgEl('text', { x: 11, y: (PAD.t + CH_H - PAD.b) / 2, fill: '#7f8ea3', 'font-size': 11,
@@ -861,12 +867,12 @@ function renderChart() {
   for (const name of names) {
     if (!state.visible.has(name)) continue;
     const color = COLOR[name];
-    const pts = R.pos[name].map((p, i) => `${x(i)},${y(p)}`).join(' ');
+    const pts = R.pos[name].map((p, i) => `${x(i)},${ySlot(name, i)}`).join(' ');
     svg.appendChild(svgEl('polyline', { points: pts, fill: 'none', stroke: color, 'stroke-width': 2,
       'stroke-linejoin': 'round', 'stroke-linecap': 'round', opacity: .95 }));
     R.pos[name].forEach((p, i) => {
       const selDot = i === state.tourSel;
-      svg.appendChild(svgEl('circle', { cx: x(i), cy: y(p), r: selDot ? 4.2 : 2.6, fill: color,
+      svg.appendChild(svgEl('circle', { cx: x(i), cy: ySlot(name, i), r: selDot ? 4.2 : 2.6, fill: color,
         stroke: selDot ? '#0e1116' : 'none', 'stroke-width': selDot ? 1.4 : 0 }));
     });
   }
@@ -885,11 +891,12 @@ function renderChart() {
     hover.appendChild(svgEl('line', { x1: x(i), y1: PAD.t, x2: x(i), y2: CH_H - PAD.b, stroke: '#8d9bad', 'stroke-dasharray': '3 4', opacity: .6 }));
     const items = names.filter(nm => state.visible.has(nm))
       .map(nm => ({ nm, p: R.pos[nm][i],
+                    slot: R.slot ? R.slot[nm][i] : 0,
                     label: R.label ? R.label[nm][i] : null,
                     pts: R.pts ? R.pts[nm][i] : null }))
       .sort((a, b) => a.p - b.p);
     items.forEach(it => {
-      hover.appendChild(svgEl('circle', { cx: x(i), cy: y(it.p), r: 4.4, fill: 'none', stroke: COLOR[it.nm], 'stroke-width': 2 }));
+      hover.appendChild(svgEl('circle', { cx: x(i), cy: y(it.p + it.slot * SLOT_STEP), r: 4.4, fill: 'none', stroke: COLOR[it.nm], 'stroke-width': 2 }));
     });
     tip.innerHTML = `<div class="tt">После тура ${R.tours[i]}</div>` + items.map(it =>
       `<div class="row"><span class="nm"><span class="sw" style="display:inline-block;width:9px;height:9px;border-radius:2px;background:${COLOR[it.nm]};margin-right:6px"></span>${esc(it.nm)}</span><b>${it.label ? it.label : it.p} место${it.pts != null ? ' · ' + it.pts + ' очк.' : ''}</b></div>`).join('');
