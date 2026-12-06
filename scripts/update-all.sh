@@ -63,7 +63,7 @@ python3 scripts/qualification_analytics.py --stage 24566 \
 echo "→ 3 этап: аналитика Высшей лиги…"
 python3 scripts/qualification_analytics.py --stage 24583 \
   --title "3 этап Чемпионата Куйбышева 26/27 — аналитика Высшей лиги" \
-  --no-split --leagues 24566,24584 --no-open -o etap3-vyshaya.html
+  --no-split --no-bt --no-compare --leagues 24566,24584 --no-open -o etap3-vyshaya.html
 
 echo "→ 3 этап: аналитика Первой лиги…"
 python3 scripts/qualification_analytics.py --stage 24584 \

@@ -22,6 +22,7 @@ import json
 import math
 import os
 import re
+import re
 import sys
 from datetime import datetime
 
@@ -620,13 +621,13 @@ TEMPLATE = r"""<!DOCTYPE html>
     <div class="chart-box" id="chartBox"><div class="chart-tip" id="tip"></div></div>
   </section>
 
-  <section class="panel">
+  <section class="panel" id="btPanel">
     <div class="panel-head"><h2>Рейтинг силы <span class="hint">Bradley–Terry по исходам матчей</span></h2></div>
     <div class="table-scroll" id="bt"></div>
     <div class="note">«Сила» 0–100 — относительная оценка внутри этапа: учитываются не только победы, но и сила соперников. «Ожид. очки» — сумма вероятностей по модели (2 за победу, 1 за ничью); «Δ очков» = факт минус ожидание: плюс — набрал больше, чем предсказывала модель.</div>
   </section>
 
-  <section class="panel">
+  <section class="panel" id="cmpPanel">
     <div class="panel-head"><h2>Сравнение этапов</h2></div>
     <div class="cmp" id="cmp"></div>
     <div class="note" id="cmpnote"></div>
@@ -716,6 +717,7 @@ function renderRecords() {
 }
 
 function renderBoard() {
+  const showBt = DATA.showBt !== false;
   const rows = DATA.players.map(p => {
     const d = p.ptsDelta;
     const dcls = d > 0 ? 'pos' : d < 0 ? 'neg' : 'muted';
@@ -730,7 +732,7 @@ function renderBoard() {
       <td>${fmt2(p.ppm)}</td>
       <td>${fmt2(p.avgFor)}</td>
       <td>${fmt2(p.avgAg)}</td>
-      <td>${p.strength.toFixed(0)}</td>
+      ${showBt ? `<td>${p.strength.toFixed(0)}</td>` : ''}
     </tr>`;
   }).join('');
   $('board').innerHTML = `<table><thead><tr>
@@ -738,7 +740,7 @@ function renderBoard() {
     <th title="Ничьи">Н</th><th title="Поражения">П</th><th>Шайбы</th><th>РШ</th>
     <th>Очки</th><th title="Очки за матч">Очки/игра</th>
     <th title="Средние забитые">Ср. заб.</th><th title="Средние пропущенные">Ср. проп.</th>
-    <th title="Рейтинг силы, 0–100">Сила</th>
+    ${showBt ? '<th title="Рейтинг силы, 0–100">Сила</th>' : ''}
   </tr></thead><tbody>${rows}</tbody></table>`;
 }
 
@@ -862,6 +864,7 @@ function renderChart() {
 }
 
 function renderBt() {
+  if (!$("bt")) return;
   const rows = DATA.bt.map(x => {
     const d = x.ptsDelta;
     const dcls = d > 0 ? 'pos' : d < 0 ? 'neg' : 'muted';
@@ -891,6 +894,7 @@ function renderBt() {
 }
 
 function renderComparison() {
+  if (!$("cmp")) return;
   const C = DATA.compare || [];
   const keys = [
     ['players', 'Игроков', v => v],
@@ -1043,6 +1047,8 @@ def main():
     ap.add_argument("--leagues", default="24445,24446", help="этапы для сравнения, через запятую")
     ap.add_argument("--no-split", action="store_true",
                     help="не показывать разделение на лиги (для страниц самих лиг)")
+    ap.add_argument("--no-bt", action="store_true", help="не показывать рейтинг силы")
+    ap.add_argument("--no-compare", action="store_true", help="не показывать сравнение этапов")
     ap.add_argument("--league-file", action="append", default=[], metavar="ID=PATH")
     ap.add_argument("-o", "--out", default="qualification-analytics.html")
     ap.add_argument("--no-open", dest="open_browser", action="store_false")
@@ -1107,9 +1113,15 @@ def main():
         "players": players, "matrix": A["matrix"], "race": A["race"],
         "tourTables": A["tourTables"],
         "bt": A["bt"], "compare": cmp_list, "split": split,
+        "showBt": not args.no_bt, "showCompare": not args.no_compare,
     }
+    page = build_html(out)
+    if args.no_bt:
+        page = re.sub(r'\n  <section class="panel" id="btPanel">.*?</section>\n', '\n', page, flags=re.S)
+    if args.no_compare:
+        page = re.sub(r'\n  <section class="panel" id="cmpPanel">.*?</section>\n', '\n', page, flags=re.S)
     with open(args.out, "w", encoding="utf-8") as f:
-        f.write(build_html(out))
+        f.write(page)
 
     print(f"Этап: {data['title']}")
     print(f"  игроков {qual_stats['players']}, матчей {qual_stats['matches']}, "
