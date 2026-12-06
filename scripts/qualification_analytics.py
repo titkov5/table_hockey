@@ -374,11 +374,26 @@ def analyze(data):
     if tours:
         series = []
         pts_series = []
+        labels = []
         for t in tours:
             s = stats_for(players, matches, upto=t)
             o = rank_order(players, s, matches, upto=t)
-            pos = {n: i + 1 for i, n in enumerate(o)}
+            # при равенстве очков — диапазон мест и общая «стартовая» позиция
+            by_pts = {}
+            for n in o:
+                by_pts.setdefault(s[n]["pts"], []).append(n)
+            pos, lab = {}, {}
+            start = 1
+            for pts in sorted(by_pts, reverse=True):
+                grp = by_pts[pts]
+                end = start + len(grp) - 1
+                label = str(start) if start == end else f"{start}-{end}"
+                for n in grp:
+                    pos[n] = start
+                    lab[n] = label
+                start = end + 1
             series.append(pos)
+            labels.append(lab)
             pts_series.append({n: s[n]["pts"] for n in players})
             rows = []
             for i, n in enumerate(o):
@@ -390,6 +405,7 @@ def analyze(data):
             tour_tables.append({"tour": t, "rows": rows, "played": played})
         race = {"tours": tours, "order": order,
                 "pos": {n: [series[k][n] for k in range(len(tours))] for n in order},
+                "label": {n: [labels[k][n] for k in range(len(tours))] for n in order},
                 "pts": {n: [pts_series[k][n] for k in range(len(tours))] for n in order}}
 
     return {
@@ -868,13 +884,15 @@ function renderChart() {
     hover.innerHTML = '';
     hover.appendChild(svgEl('line', { x1: x(i), y1: PAD.t, x2: x(i), y2: CH_H - PAD.b, stroke: '#8d9bad', 'stroke-dasharray': '3 4', opacity: .6 }));
     const items = names.filter(nm => state.visible.has(nm))
-      .map(nm => ({ nm, p: R.pos[nm][i], pts: R.pts ? R.pts[nm][i] : null }))
+      .map(nm => ({ nm, p: R.pos[nm][i],
+                    label: R.label ? R.label[nm][i] : null,
+                    pts: R.pts ? R.pts[nm][i] : null }))
       .sort((a, b) => a.p - b.p);
     items.forEach(it => {
       hover.appendChild(svgEl('circle', { cx: x(i), cy: y(it.p), r: 4.4, fill: 'none', stroke: COLOR[it.nm], 'stroke-width': 2 }));
     });
     tip.innerHTML = `<div class="tt">После тура ${R.tours[i]}</div>` + items.map(it =>
-      `<div class="row"><span class="nm"><span class="sw" style="display:inline-block;width:9px;height:9px;border-radius:2px;background:${COLOR[it.nm]};margin-right:6px"></span>${esc(it.nm)}</span><b>${it.p} место${it.pts != null ? ' · ' + it.pts + ' очк.' : ''}</b></div>`).join('');
+      `<div class="row"><span class="nm"><span class="sw" style="display:inline-block;width:9px;height:9px;border-radius:2px;background:${COLOR[it.nm]};margin-right:6px"></span>${esc(it.nm)}</span><b>${it.label ? it.label : it.p} место${it.pts != null ? ' · ' + it.pts + ' очк.' : ''}</b></div>`).join('');
     tip.classList.add('show');
     const boxRect = box.getBoundingClientRect();
     let left = ev.clientX - boxRect.left + box.scrollLeft + 14;
