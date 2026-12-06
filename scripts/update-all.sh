@@ -51,6 +51,33 @@ if [ -x "$CHROME" ]; then
     "file://$(pwd)/alt-schedule-24444.html" >/dev/null 2>&1 || true
 fi
 
+echo "→ 3 этап: таблица квалификации…"
+python3 scripts/scorpion_table.py "https://th.sportscorpion.com/rus/tournament/stage/24566/table/" \
+  -o etap3-qual-table.html --no-open
+
+echo "→ 3 этап: аналитика квалификации…"
+python3 scripts/qualification_analytics.py --stage 24566 \
+  --title "3 этап Чемпионата Куйбышева 26/27 — аналитика квалификации" \
+  --top 8 --leagues 24583,24584 --no-open -o etap3-qual-analytics.html
+
+echo "→ 3 этап: аналитика Высшей лиги…"
+python3 scripts/qualification_analytics.py --stage 24583 \
+  --title "3 этап Чемпионата Куйбышева 26/27 — аналитика Высшей лиги" \
+  --no-split --leagues 24566,24584 --no-open -o etap3-vyshaya.html
+
+echo "→ 3 этап: аналитика Первой лиги…"
+python3 scripts/qualification_analytics.py --stage 24584 \
+  --title "3 этап Чемпионата Куйбышева 26/27 — аналитика Первой лиги" \
+  --no-split --leagues 24566,24583 --no-open -o etap3-pervaya.html
+
+echo "→ 3 этап: плей-офф…"
+python3 scripts/stage3_playoff.py --no-open
+
+# ссылки «назад» на страницах этапа ведут в его хаб
+for f in etap3-qual-table.html etap3-qual-analytics.html etap3-vyshaya.html etap3-pervaya.html etap3-playoff.html; do
+  sed -i '' 's|href="kubok.html"|href="etap-3.html"|g; s|← Все страницы|← Этап 3|g' "$f"
+done
+
 echo "→ сводка по лигам…"
 python3 scripts/leagues_summary.py --no-open
 
