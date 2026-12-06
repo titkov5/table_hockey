@@ -607,8 +607,9 @@ TEMPLATE = r"""<!DOCTYPE html>
   </section>
 
   <section class="panel" id="carriedPanel">
-    <div class="panel-head"><h2>Результаты из квалификации <span class="hint">перенесены в лигу</span></h2></div>
+    <div class="panel-head"><h2>Результаты из квалификации <span class="hint">карта матчей · перенесены в лигу</span></h2></div>
     <div class="table-scroll" id="carried"></div>
+    <div class="note">Счёт из матчей квалификации; строки и столбцы — в порядке итоговых мест. Зелёный — победа игрока строки, жёлтый — ничья, красный — поражение.</div>
   </section>
 
   <section class="panel" id="tourPanel">
@@ -779,12 +780,22 @@ function renderBoard() {
 function renderCarried() {
   const C = DATA.carried;
   const panel = $('carriedPanel');
-  if (!C || !C.matches || !C.matches.length) { if (panel) panel.style.display = 'none'; return; }
-  const rows = C.matches.map(m =>
-    `<tr><td>${m.tour}</td><td class="l">${esc(m.p1)} — ${esc(m.p2)}</td>` +
-    `<td><b>${m.g1}:${m.g2}</b></td></tr>`).join('');
-  $('carried').innerHTML = `<table><thead><tr><th>Тур квал.</th><th class="l">Пара</th><th>Счёт</th></tr></thead>` +
-    `<tbody>${rows}</tbody></table>`;
+  if (!C || !C.cells) { if (panel) panel.style.display = 'none'; return; }
+  const n = C.order.length;
+  const head = '<div class="mm" style="grid-template-columns:190px repeat(' + n + ',minmax(34px,1fr))">' +
+    '<div class="hdr"></div>' + C.order.map((_, i) => `<div class="hdr">${i + 1}</div>`).join('');
+  const rows = C.order.map((name, i) => {
+    const cells = C.cells[i].map((c, j) => {
+      if (i === j) return '<div class="c self"></div>';
+      if (!c) return '<div class="c"></div>';
+      const [a, b] = c;
+      const cls = a > b ? 'w' : a < b ? 'l' : 'd';
+      const opp = C.order[j];
+      return `<div class="c ${cls}" title="${esc(name)} — ${esc(opp)}: ${a}:${b} (квалификация)">${a}:${b}</div>`;
+    }).join('');
+    return `<div class="rowlbl">${i + 1}. ${esc(name)}</div>${cells}`;
+  }).join('');
+  $('carried').innerHTML = head + rows + '</div>';
 }
 
 function renderMap() {
@@ -1134,7 +1145,15 @@ def main():
                     items.append({"tour": m["tour"], "p1": p1, "p2": p2,
                                   "g1": m["g1"], "g2": m["g2"]})
             items.sort(key=lambda x: (x["tour"], x["p1"], x["p2"]))
-            carried = {"title": c_title, "matches": items}
+            order_names = [p["name"] for p in players]
+            idx = {nm: i for i, nm in enumerate(order_names)}
+            cells = [[None] * len(order_names) for _ in order_names]
+            for it in items:
+                i, j = idx[it["p1"]], idx[it["p2"]]
+                cells[i][j] = [it["g1"], it["g2"]]
+                cells[j][i] = [it["g2"], it["g1"]]
+            carried = {"title": c_title, "matches": items,
+                       "order": order_names, "cells": cells}
             print(f"  перенесённые результаты из этапа {args.carried_from}: {len(items)} матчей")
         except Exception as e:  # noqa: BLE001
             print(f"  не удалось загрузить перенесённые результаты: {e}", file=sys.stderr)
