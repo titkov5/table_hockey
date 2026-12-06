@@ -480,6 +480,14 @@ TEMPLATE = r"""<!DOCTYPE html>
   .kpi .v{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2}
   .kpi .l{color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.4px;margin-top:2px}
   .kpi .s{color:#71809a;font-size:11.5px;margin-top:4px}
+  table.kv{width:100%;border-collapse:collapse;font-size:13.5px}
+  table.kv th,table.kv td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:left}
+  table.kv th{color:var(--muted);font-weight:550;font-size:11.5px;text-transform:uppercase;letter-spacing:.3px}
+  table.kv tbody tr:last-child td{border-bottom:0}
+  table.kv tbody tr:hover{background:rgba(255,255,255,.035)}
+  table.kv td.t{color:#b7c5d8;width:38%}
+  table.kv td.v{color:#e6edf3}
+  table.kv td.v .s{color:var(--muted);font-size:12px;margin-left:8px}
   .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
   .card{background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:10px 12px}
   .card .t{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.4px}
@@ -577,7 +585,7 @@ TEMPLATE = r"""<!DOCTYPE html>
   </div>
 </header>
 <main class="wrap">
-  <section class="panel"><div class="kpis" id="kpis"></div></section>
+  <section class="panel"><div class="panel-head" id="kpiHead" style="display:none"><h2>Общая информация</h2></div><div class="kpis" id="kpis"></div></section>
 
   <section class="panel">
     <div class="panel-head"><h2>Рекорды</h2></div>
@@ -705,12 +713,27 @@ function renderHeader() {
 }
 
 function renderKpis() {
+  if (DATA.tables) {
+    $('kpiHead').style.display = '';
+    $('kpis').innerHTML = '<table class="kv"><thead><tr><th>Название</th><th>Значение</th></tr></thead><tbody>' +
+      DATA.kpi.map(k => `<tr><td class="t">${esc(k.label)}</td><td class="v"><b>${esc(k.value)}</b>` +
+        (k.sub ? `<span class="s">${esc(k.sub)}</span>` : '') + '</td></tr>').join('') +
+      '</tbody></table>';
+    return;
+  }
   $('kpis').innerHTML = DATA.kpi.map(k =>
     `<div class="kpi"><div class="v">${esc(k.value)}</div><div class="l">${esc(k.label)}</div>` +
     `<div class="s">${esc(k.sub)}</div></div>`).join('');
 }
 
 function renderRecords() {
+  if (DATA.tables) {
+    $('records').innerHTML = '<table class="kv"><thead><tr><th>Название</th><th>Значение</th></tr></thead><tbody>' +
+      DATA.records.map(r => `<tr><td class="t">${esc(r.title)}</td><td class="v"><b>${esc(r.value)}</b>` +
+        (r.sub ? `<span class="s">${esc(r.sub)}</span>` : '') + '</td></tr>').join('') +
+      '</tbody></table>';
+    return;
+  }
   $('records').innerHTML = DATA.records.map(r =>
     `<div class="card"><div class="t">${esc(r.title)}</div><div class="v">${esc(r.value)}</div>` +
     `<div class="s">${esc(r.sub)}</div></div>`).join('');
@@ -1049,6 +1072,8 @@ def main():
                     help="не показывать разделение на лиги (для страниц самих лиг)")
     ap.add_argument("--no-bt", action="store_true", help="не показывать рейтинг силы")
     ap.add_argument("--no-compare", action="store_true", help="не показывать сравнение этапов")
+    ap.add_argument("--tables", action="store_true",
+                    help="показывать «Общую информацию» и «Рекорды» таблицами")
     ap.add_argument("--league-file", action="append", default=[], metavar="ID=PATH")
     ap.add_argument("-o", "--out", default="qualification-analytics.html")
     ap.add_argument("--no-open", dest="open_browser", action="store_false")
@@ -1114,6 +1139,7 @@ def main():
         "tourTables": A["tourTables"],
         "bt": A["bt"], "compare": cmp_list, "split": split,
         "showBt": not args.no_bt, "showCompare": not args.no_compare,
+        "tables": args.tables,
     }
     page = build_html(out)
     if args.no_bt:
