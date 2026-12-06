@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3 этап Чемпионата Куйбышева 26/27 - Квалификация</title>
+<style>
+  :root {
+    --bg: #0e1116; --panel: #161b23; --panel2: #1c232d; --line: #2a3442;
+    --text: #e6edf3; --muted: #8d9bad; --accent: #58a6ff;
+    --win: #3fb950; --draw: #d29922; --loss: #f85149;
+    --win-bg: rgba(63,185,80,.13); --draw-bg: rgba(210,153,34,.13); --loss-bg: rgba(248,81,73,.12);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg); color: var(--text);
+    font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 18px; }
+  header.top {
+    position: sticky; top: 0; z-index: 20;
+    background: rgba(14,17,22,.92); backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line);
+  }
+  header.top .wrap { padding-top: 14px; padding-bottom: 12px; }
+  h1 { margin: 0 0 4px; font-size: 19px; font-weight: 650; letter-spacing: .1px; }
+  .meta { color: var(--muted); font-size: 12.5px; display: flex; flex-wrap: wrap; gap: 4px 14px; }
+  .meta b { color: #c3cee0; font-weight: 550; }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+  .tabs:empty { display: none; }
+  main { padding: 18px 0 40px; }
+  .panel {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+    padding: 16px 16px 18px; margin-bottom: 16px;
+  }
+  .panel-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+  h2 { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: .2px; }
+  h2 .hint { color: var(--muted); font-weight: 400; font-size: 12.5px; margin-left: 8px; }
+  .presets { display: flex; gap: 6px; flex-wrap: wrap; }
+  .btn {
+    background: var(--panel2); color: var(--text); border: 1px solid var(--line);
+    border-radius: 999px; padding: 5px 12px; font-size: 12.5px; cursor: pointer;
+    transition: border-color .12s, background .12s, color .12s; font-family: inherit;
+  }
+  .btn:hover { border-color: #3d4c60; }
+  .btn.primary { border-color: rgba(88,166,255,.5); color: #cfe4ff; background: rgba(88,166,255,.12); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--panel2); border: 1px solid var(--line); border-radius: 999px;
+    padding: 7px 14px 7px 8px; cursor: pointer; user-select: none;
+    font-size: 13.5px; font-family: inherit; color: var(--text);
+    transition: opacity .12s, border-color .12s, background .12s;
+  }
+  .chip .seed {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 22px; height: 22px; border-radius: 50%;
+    background: #243040; color: #b6c6da; font-size: 11.5px; font-weight: 600;
+  }
+  .chip.on { border-color: rgba(88,166,255,.55); background: rgba(88,166,255,.10); }
+  .chip.on .seed { background: #2b4a70; color: #d7e9ff; }
+  .chip.off { opacity: .45; }
+  .chip.off .seed { background: #1b222c; }
+  .chip.off:hover { opacity: .8; }
+  .chip .dot { width: 0; height: 0; }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; color: var(--muted); font-size: 12px; margin-top: 12px; }
+  .legend i { font-style: normal; display: inline-flex; align-items: center; gap: 5px; }
+  .legend .sw { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
+  .table-scroll, .mx-scroll { overflow-x: auto; }
+  table { border-collapse: collapse; }
+  table.st { width: 100%; font-size: 13.5px; }
+  table.st th, table.st td { padding: 8px 9px; border-bottom: 1px solid var(--line); text-align: center; white-space: nowrap; }
+  table.st th { color: var(--muted); font-weight: 550; font-size: 12px; text-transform: uppercase; letter-spacing: .4px; }
+  table.st th.l, table.st td.l { text-align: left; }
+  table.st td.name { font-weight: 500; }
+  table.st tbody tr:hover { background: rgba(255,255,255,.035); }
+  table.st tbody tr.top1 td.name { color: #ffd76e; }
+  table.st td.place { font-weight: 700; color: #c9d6e8; width: 34px; }
+  table.st td.pts { font-weight: 700; }
+  table.st td.diff-pos { color: var(--win); }
+  table.st td.diff-neg { color: var(--loss); }
+  .delta { font-size: 12px; font-weight: 600; }
+  .delta.up { color: var(--win); }
+  .delta.down { color: var(--loss); }
+  .delta.same { color: #4a5768; }
+  .badge-off { color: var(--muted); font-size: 11px; }
+  table.mx { font-size: 12.5px; width: 100%; }
+  table.mx th, table.mx td { border: 1px solid var(--line); padding: 6px 7px; text-align: center; white-space: nowrap; }
+  table.mx th { background: var(--panel2); color: var(--muted); font-weight: 600; font-size: 11.5px; }
+  table.mx td.name { text-align: left; font-size: 13px; min-width: 150px; }
+  table.mx td.sep { background: #11161d; }
+  table.mx td.win { color: var(--win); background: var(--win-bg); }
+  table.mx td.draw { color: var(--draw); background: var(--draw-bg); }
+  table.mx td.loss { color: var(--loss); background: var(--loss-bg); }
+  table.mx td.pts, table.mx td.g { font-weight: 600; }
+  table.mx tr:hover td { filter: brightness(1.12); }
+  .empty { color: var(--muted); padding: 18px 4px; font-size: 13.5px; }
+  footer { color: #5d6b7d; font-size: 12px; line-height: 1.6; padding-top: 4px; overflow-wrap: anywhere; }
+  footer code { color: #9fb0c6; }
+  .toast {
+    position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px);
+    background: #233046; border: 1px solid #3a4d68; color: #dbe7f7;
+    padding: 9px 16px; border-radius: 10px; font-size: 13px; opacity: 0;
+    transition: opacity .18s, transform .18s; pointer-events: none; z-index: 50;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  @media (max-width: 640px) {
+    .col-goals, .col-avg { display: none; }
+    h1 { font-size: 16px; }
+    .panel { padding: 13px 12px 15px; }
+    table.st th, table.st td { padding: 7px 6px; }
+    .chip { font-size: 12.5px; padding: 6px 11px 6px 7px; }
+  }
+  @media print {
+    body { background: #fff; color: #000; }
+    header.top { position: static; background: none; }
+    .panel { border-color: #ccc; }
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <h1 id="title"></h1>
+    <div class="meta" id="meta"></div>
+    <div class="tabs" id="tabs"></div>
+  </div>
+</header>
+<main class="wrap">
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Игроки <span class="hint" id="selinfo"></span></h2>
+      <div class="presets" id="presets"></div>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div class="legend">
+      <i><span class="sw" style="background:var(--win)"></span>победа</i>
+      <i><span class="sw" style="background:var(--draw)"></span>ничья</i>
+      <i><span class="sw" style="background:var(--loss)"></span>поражение</i>
+      <i>счёт в клетке — от лица игрока в строке</i>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Таблица между выбранными <span class="hint" id="matchinfo"></span></h2>
+      <div class="presets">
+        <button class="btn" id="shareBtn" type="button">Скопировать ссылку на выбор</button>
+      </div>
+    </div>
+    <div class="table-scroll" id="table"></div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Результаты между собой <span class="hint" id="mxhint"></span></h2>
+    </div>
+    <div class="mx-scroll" id="matrix"></div>
+    <div class="legend" id="mxlegend"></div>
+  </section>
+
+  <footer id="footer"></footer>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+const DATA = {"title":"3 этап Чемпионата Куйбышева 26/27 - Квалификация","html_title":"3 этап Чемпионата Куйбышева 26/27 - Квалификация","source":"https://th.sportscorpion.com/rus/tournament/stage/24566/table/","generated":"06.12.2026 16:50","key":"/rus/tournament/stage/24566/table/","groups":[{"name":"Группа 1","players":["Руслан Гареев","Иван Титков","Андрей Чугуев","Дмитрий Скиба","Сергей Марочкин","Антон Кульмяков","Василиса Марочкина","Александр Раскоша","Иван Кольцов","Андрей Герасимов","Захар Герасимов","Павел Яров","Александр Салмин","Елена Кольцова"],"matches":[[0,1,5,3],[0,2,2,2],[0,3,4,1],[0,4,6,2],[0,5,2,2],[0,6,4,0],[0,7,9,1],[0,8,6,0],[0,9,10,0],[0,10,6,2],[0,11,4,1],[0,12,4,2],[0,13,6,0],[1,2,7,1],[1,3,5,2],[1,4,4,0],[1,5,3,1],[1,6,2,1],[1,7,1,1],[1,8,9,3],[1,9,2,4],[1,10,3,0],[1,11,7,4],[1,12,4,0],[1,13,4,3],[2,3,3,1],[2,4,0,5],[2,5,3,0],[2,6,5,0],[2,7,2,0],[2,8,3,2],[2,9,3,1],[2,10,8,1],[2,11,7,1],[2,12,4,0],[2,13,10,0],[3,4,3,2],[3,5,4,1],[3,6,7,0],[3,7,5,3],[3,8,1,1],[3,9,3,0],[3,10,3,1],[3,11,7,0],[3,12,3,1],[3,13,4,0],[4,5,3,4],[4,6,3,3],[4,7,6,2],[4,8,6,0],[4,9,3,1],[4,10,2,1],[4,11,5,0],[4,12,4,1],[4,13,4,2],[5,6,1,0],[5,7,0,0],[5,8,4,0],[5,9,2,3],[5,10,4,3],[5,11,3,1],[5,12,2,1],[5,13,3,1],[6,7,3,2],[6,8,3,2],[6,9,2,0],[6,10,1,0],[6,11,1,2],[6,12,4,0],[6,13,5,2],[7,8,5,1],[7,9,2,1],[7,10,0,1],[7,11,5,4],[7,12,0,2],[7,13,8,0],[8,9,1,0],[8,10,3,1],[8,11,2,2],[8,12,4,3],[8,13,3,1],[9,10,3,7],[9,11,1,0],[9,12,4,1],[9,13,8,0],[10,11,1,1],[10,12,3,1],[10,13,3,2],[11,12,4,1],[11,13,1,1],[12,13,4,3]],"official":[{"rank":1,"name":"Руслан Гареев","g":13,"w":11,"d":2,"l":0,"gf":68,"ga":16,"pts":24},{"rank":2,"name":"Иван Титков","g":13,"w":10,"d":1,"l":2,"gf":54,"ga":25,"pts":21},{"rank":3,"name":"Андрей Чугуев","g":13,"w":10,"d":1,"l":2,"gf":51,"ga":20,"pts":21},{"rank":4,"name":"Дмитрий Скиба","g":13,"w":9,"d":1,"l":3,"gf":44,"ga":21,"pts":19},{"rank":5,"name":"Сергей Марочкин","g":13,"w":8,"d":1,"l":4,"gf":45,"ga":27,"pts":17},{"rank":6,"name":"Антон Кульмяков","g":13,"w":7,"d":2,"l":4,"gf":27,"ga":24,"pts":16},{"rank":7,"name":"Василиса Марочкина","g":13,"w":6,"d":1,"l":6,"gf":23,"ga":30,"pts":13},{"rank":8,"name":"Александр Раскоша","g":13,"w":4,"d":2,"l":7,"gf":29,"ga":35,"pts":10},{"rank":9,"name":"Иван Кольцов","g":13,"w":4,"d":2,"l":7,"gf":22,"ga":44,"pts":10},{"rank":10,"name":"Андрей Герасимов","g":13,"w":5,"d":0,"l":8,"gf":26,"ga":36,"pts":10},{"rank":11,"name":"Захар Герасимов","g":13,"w":4,"d":1,"l":8,"gf":24,"ga":37,"pts":9},{"rank":12,"name":"Павел Яров","g":13,"w":2,"d":3,"l":8,"gf":21,"ga":45,"pts":7},{"rank":13,"name":"Александр Салмин","g":13,"w":2,"d":0,"l":11,"gf":17,"ga":43,"pts":4},{"rank":14,"name":"Елена Кольцова","g":13,"w":0,"d":1,"l":12,"gf":15,"ga":63,"pts":1}]}]};
+const GROUPS = DATA.groups;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const OFFICIAL = GROUPS.map(g => {
+  const m = {};
+  g.official.forEach(o => { m[o.name] = o; });
+  return m;
+});
+const ORDER = GROUPS.map(g => g.official.slice()
+  .sort((a, b) => a.rank - b.rank).map(o => o.name));
+const selections = GROUPS.map(g => new Set(g.players));
+let gi = 0;
+
+/* ---------------- выбор: URL hash + localStorage ---------------- */
+function storeKey() { return 'scorpion:' + DATA.key; }
+
+function readHash() {
+  const gm = location.hash.match(/(?:^#|&)g=(\d+)/);
+  const pm = location.hash.match(/(?:^#|&)p=([\d,]*)/);
+  let group = null;
+  if (gm) {
+    const v = parseInt(gm[1], 10);
+    if (v >= 1 && v <= GROUPS.length) group = v - 1;
+  }
+  const ids = pm && pm[1]
+    ? pm[1].split(',').map(x => parseInt(x, 10)).filter(i => Number.isInteger(i) && i >= 1)
+    : null;
+  return { group, ids };
+}
+
+function readStorage() {
+  try {
+    const v = localStorage.getItem(storeKey());
+    if (!v) return null;
+    const o = JSON.parse(v);
+    return o && Array.isArray(o.sels) ? o : null;
+  } catch (e) { return null; }
+}
+
+function writeHash() {
+  const g = GROUPS[gi];
+  const sel = selections[gi];
+  const ids = g.players.map((p, i) => sel.has(p) ? i + 1 : 0).filter(Boolean);
+  const hash = '#g=' + (gi + 1) + (ids.length ? '&p=' + ids.join(',') : '');
+  try { history.replaceState(null, '', hash); } catch (e) { /* file:// */ }
+  try {
+    localStorage.setItem(storeKey(), JSON.stringify({
+      g: gi,
+      sels: selections.map(s => [...s]),
+    }));
+  } catch (e) { /* приватный режим */ }
+}
+
+(function restore() {
+  const st = readStorage();
+  if (st) {
+    st.sels.forEach((ids, i) => {
+      if (i >= GROUPS.length || !Array.isArray(ids) || !ids.length) return;
+      const g = GROUPS[i];
+      const set = new Set(ids.map(id => g.players[id - 1]).filter(Boolean));
+      if (set.size) selections[i] = set;
+    });
+    if (Number.isInteger(st.g) && st.g >= 0 && st.g < GROUPS.length) gi = st.g;
+  }
+  const h = readHash();
+  if (h.group !== null) gi = h.group;
+  if (h.ids && h.ids.length) {
+    const g = GROUPS[gi];
+    const set = new Set(h.ids.map(i => g.players[i - 1]).filter(Boolean));
+    if (set.size) selections[gi] = set;
+  }
+})();
+
+/* ---------------- расчёты ---------------- */
+const DIFF = s => s.gf - s.ga;
+const fmt = v => (v === null || !isFinite(v)) ? '—' : v.toFixed(2).replace('.', ',');
+const cmpName = (a, b) => a.localeCompare(b, 'ru');
+
+function statsFor(gi2, names, pool) {
+  const g = GROUPS[gi2];
+  const sel = new Set(names);
+  const t = {};
+  for (const n of names) t[n] = { g: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0 };
+  for (const m of g.matches) {
+    const a = g.players[m[0]], b = g.players[m[1]];
+    if (!sel.has(a) || !sel.has(b)) continue;
+    if (pool && !(pool.has(a) && pool.has(b))) continue;
+    const gh = m[2], ga = m[3];
+    t[a].g++; t[b].g++;
+    t[a].gf += gh; t[a].ga += ga;
+    t[b].gf += ga; t[b].ga += gh;
+    if (gh > ga) { t[a].w++; t[b].l++; t[a].pts += 2; }
+    else if (gh < ga) { t[b].w++; t[a].l++; t[b].pts += 2; }
+    else { t[a].d++; t[b].d++; t[a].pts++; t[b].pts++; }
+  }
+  return t;
+}
+
+/* очки -> личные встречи -> разница -> забитые -> имя */
+function standings(gi2, names) {
+  const g = GROUPS[gi2];
+  const t = statsFor(gi2, names);
+  const byPts = new Map();
+  for (const n of names) {
+    if (!byPts.has(t[n].pts)) byPts.set(t[n].pts, []);
+    byPts.get(t[n].pts).push(n);
+  }
+  const order = [];
+  for (const pts of [...byPts.keys()].sort((a, b) => b - a)) {
+    const grp = byPts.get(pts);
+    if (grp.length === 1) { order.push(grp[0]); continue; }
+    const h = statsFor(gi2, grp, new Set(grp));   // личные встречи внутри группы
+    grp.sort((a, b) =>
+      (h[b].pts - h[a].pts) ||
+      (DIFF(h[b]) - DIFF(h[a])) ||
+      (h[b].gf - h[a].gf) ||
+      (DIFF(t[b]) - DIFF(t[a])) ||
+      (t[b].gf - t[a].gf) ||
+      cmpName(a, b));
+    order.push(...grp);
+  }
+  const seed = {};
+  names.slice().sort((a, b) => OFFICIAL[gi2][a].rank - OFFICIAL[gi2][b].rank)
+    .forEach((n, i) => { seed[n] = i + 1; });
+  return order.map((name, i) => ({ name, place: i + 1, seed: seed[name], s: t[name] }));
+}
+
+/* ---------------- отрисовка ---------------- */
+function renderHeader() {
+  $('title').textContent = DATA.title;
+  const g = GROUPS[gi];
+  const parts = [
+    `<b>${esc(g.name)}</b>`,
+    `${g.players.length} игроков`,
+    `обновлено ${DATA.generated}`,
+    `<a href="${DATA.source}" target="_blank" rel="noopener">источник</a>`,
+  ];
+  $('meta').innerHTML = parts.join('<span>·</span>');
+}
+
+function renderTabs() {
+  const box = $('tabs');
+  if (GROUPS.length < 2) { box.innerHTML = ''; box.style.display = 'none'; return; }
+  box.style.display = '';
+  box.innerHTML = GROUPS.map((g, i) =>
+    `<button type="button" class="btn ${i === gi ? 'primary' : ''}" data-g="${i}">${esc(g.name)}</button>`
+  ).join('');
+  box.querySelectorAll('.btn').forEach(b =>
+    b.addEventListener('click', () => { gi = +b.dataset.g; update(); }));
+}
+
+function renderChips() {
+  const g = GROUPS[gi];
+  $('chips').innerHTML = g.players.map(p => {
+    const on = selections[gi].has(p);
+    const rank = OFFICIAL[gi][p] ? OFFICIAL[gi][p].rank : '·';
+    return `<button type="button" class="chip ${on ? 'on' : 'off'}" data-name="${esc(p)}" title="Включить/выключить" aria-pressed="${on}"><span class="seed">${rank}</span>${esc(p)}</button>`;
+  }).join('');
+  $('chips').querySelectorAll('.chip').forEach(el =>
+    el.addEventListener('click', () => toggle(el.dataset.name)));
+  $('selinfo').textContent = `включено ${selections[gi].size} из ${g.players.length}`;
+}
+
+function renderPresets() {
+  const presets = [
+    { label: 'Все', action: () => new Set(GROUPS[gi].players) },
+    { label: 'Топ-3', action: () => new Set(ORDER[gi].slice(0, 3)) },
+    { label: 'Топ-5', action: () => new Set(ORDER[gi].slice(0, 5)) },
+    { label: 'Топ-8', action: () => new Set(ORDER[gi].slice(0, 8)) },
+    { label: 'Сбросить', action: () => new Set() },
+  ];
+  $('presets').innerHTML = presets
+    .map((p, i) => `<button type="button" class="btn" data-i="${i}">${p.label}</button>`).join('');
+  $('presets').querySelectorAll('.btn').forEach((b, i) =>
+    b.addEventListener('click', () => { selections[gi] = presets[i].action(); update(); }));
+}
+
+function renderTable(rows) {
+  if (!rows.length) {
+    $('table').innerHTML = '<div class="empty">Никто не выбран — включите игроков выше.</div>';
+    return;
+  }
+  const head = `<thead><tr>
+    <th>#</th><th title="Сдвиг относительно порядка в официальной таблице">Δ</th>
+    <th class="l">Игрок</th><th title="Игры">И</th><th title="Победы">В</th>
+    <th title="Ничьи">Н</th><th title="Поражения">П</th>
+    <th class="col-goals" title="Забитые : пропущенные">Шайбы</th>
+    <th class="col-avg" title="Средние забитые шайбы за игру">Ср. заб.</th>
+    <th class="col-avg" title="Средние пропущенные шайбы за игру">Ср. проп.</th>
+    <th title="Разница шайб">РШ</th><th>Очки</th></tr></thead>`;
+  const body = rows.map(r => {
+    const s = r.s;
+    const diff = DIFF(s);
+    const d = r.seed - r.place;
+    const dcls = d > 0 ? 'up' : d < 0 ? 'down' : 'same';
+    const dtext = d === 0 ? '—' : (d > 0 ? '▲' + d : '▼' + (-d));
+    const dtitle = `Официальное место ${r.seed} → место среди выбранных ${r.place}`;
+    return `<tr>
+      <td class="place">${r.place}</td>
+      <td><span class="delta ${dcls}" title="${dtitle}">${dtext}</span></td>
+      <td class="l name">${esc(r.name)}</td>
+      <td>${s.g}</td><td>${s.w}</td><td>${s.d}</td><td>${s.l}</td>
+      <td class="col-goals">${s.gf}:${s.ga}</td>
+      <td class="col-avg">${fmt(s.g ? s.gf / s.g : null)}</td>
+      <td class="col-avg">${fmt(s.g ? s.ga / s.g : null)}</td>
+      <td class="${diff > 0 ? 'diff-pos' : diff < 0 ? 'diff-neg' : ''}">${diff > 0 ? '+' + diff : diff}</td>
+      <td class="pts">${s.pts}</td>
+    </tr>`;
+  }).join('');
+  $('table').innerHTML = `<table class="st">${head}<tbody>${body}</tbody></table>`;
+}
+
+function renderMatrix(rows) {
+  if (rows.length < 2) {
+    $('matrix').innerHTML = '<div class="empty">Выберите хотя бы двух игроков, чтобы увидеть их матчи между собой.</div>';
+    return;
+  }
+  const g = GROUPS[gi];
+  const names = rows.map(r => r.name);
+  const t = statsFor(gi, names);
+  const pos = {};
+  g.players.forEach((p, i) => { pos[p] = i; });
+  const pair = new Map();
+  g.matches.forEach(m => {
+    const k = Math.min(m[0], m[1]) + ':' + Math.max(m[0], m[1]);
+    if (!pair.has(k)) pair.set(k, []);
+    pair.get(k).push(m);
+  });
+  const head = '<thead><tr><th class="name" style="text-align:left">Игрок</th>' +
+    names.map((n, i) => `<th title="${esc(n)}">${i + 1}</th>`).join('') +
+    '<th title="Игры">И</th><th title="Очки">Очки</th></tr></thead>';
+  const body = rows.map((r, ri) => {
+    const line = names.map((cn, ci) => {
+      if (ci === ri) return '<td class="sep"></td>';
+      const i = pos[r.name], j = pos[cn];
+      const ms = pair.get(Math.min(i, j) + ':' + Math.max(i, j)) || [];
+      if (!ms.length) return '<td class="sep">—</td>';
+      // если кругов несколько — показываем все счета
+      let gf = 0, ga = 0;
+      const parts = ms.map(m => {
+        const x = m[0] === i ? m[2] : m[3];
+        const y = m[0] === i ? m[3] : m[2];
+        gf += x; ga += y;
+        return x + ':' + y;
+      });
+      const cls = gf > ga ? 'win' : gf < ga ? 'loss' : 'draw';
+      return `<td class="${cls}">${parts.join(' · ')}</td>`;
+    }).join('');
+    return `<tr><td class="name">${r.place}. ${esc(r.name)}</td>${line}
+      <td class="g">${t[r.name].g}</td><td class="pts">${t[r.name].pts}</td></tr>`;
+  }).join('');
+  $('matrix').innerHTML = `<table class="mx">${head}<tbody>${body}</tbody></table>`;
+}
+
+function circlesOf(g) {
+  const pairs = g.players.length * (g.players.length - 1) / 2;
+  if (!pairs) return 1;
+  const v = g.matches.length / pairs;
+  return Number.isInteger(v) ? v : +v.toFixed(2);
+}
+
+function renderFooter() {
+  const g = GROUPS[gi];
+  $('footer').innerHTML =
+    `Тай-брейк: очки → личные встречи → разница шайб → забитые. ` +
+    `Очки: победа 2, ничья 1, поражение 0. ` +
+    `Матчей в группе: ${g.matches.length} (кругов ${circlesOf(g)}). ` +
+    `Файл сгенерирован ${DATA.generated} из <a href="${DATA.source}">${esc(DATA.source)}</a>. ` +
+    `«▲▼» — сдвиг относительно порядка официальной таблицы. ` +
+    `Выбор игроков запоминается в адресе страницы и в браузере.`;
+}
+
+let toastTimer = null;
+function toast(msg) {
+  const el = $('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 1900);
+}
+
+async function copyLink() {
+  writeHash();
+  try {
+    await navigator.clipboard.writeText(location.href);
+    toast('Ссылка на текущий выбор скопирована');
+  } catch (e) {
+    toast('Не удалось скопировать — скопируйте адрес из строки браузера');
+  }
+}
+
+function toggle(name) {
+  if (selections[gi].has(name)) selections[gi].delete(name);
+  else selections[gi].add(name);
+  update();
+}
+
+function update() {
+  renderHeader();
+  renderTabs();
+  renderChips();
+  const rows = standings(gi, [...selections[gi]]);
+  renderTable(rows);
+  renderMatrix(rows);
+  $('mxhint').textContent = circlesOf(GROUPS[gi]) > 1
+    ? 'в клетке — все матчи пары за все круги' : '';
+  $('mxlegend').textContent = circlesOf(GROUPS[gi]) > 1
+    ? 'В клетках — счёт от лица игрока в строке; у пары может быть несколько матчей (круги). Каждая встреча учитывается один раз: берётся половина результатов — по диагонали.'
+    : 'В клетках — счёт от лица игрока в строке. Каждая пара показана дважды (зеркально), но в расчёте каждая встреча учитывается один раз: берётся половина результатов — по диагонали.';
+  const pairs = rows.length * (rows.length - 1) / 2;
+  const played = rows.length >= 2 ? rows.reduce((a, r) => a + r.s.g, 0) / 2 : 0;
+  $('matchinfo').textContent = rows.length >= 2
+    ? `${rows.length} игроков · сыграно ${played} из ${pairs} матчей`
+    : '';
+  renderFooter();
+  writeHash();
+}
+
+renderPresets();
+$('shareBtn').addEventListener('click', copyLink);
+window.addEventListener('hashchange', () => {
+  const h = readHash();
+  if (h.group !== null && h.group !== gi) { gi = h.group; update(); return; }
+  if (h.ids && h.ids.length) {
+    const g = GROUPS[gi];
+    const set = new Set(h.ids.map(i => g.players[i - 1]).filter(Boolean));
+    const cur = [...selections[gi]].sort().join('\u0000');
+    if (set.size && [...set].sort().join('\u0000') !== cur) {
+      selections[gi] = set;
+      update();
+    }
+  }
+});
+update();
+</script>
+<a href="etap-3.html" style="position:fixed;right:16px;bottom:16px;z-index:999;background:#1c232d;border:1px solid #2a3442;color:#cfe4ff;font:600 12.5px/1 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;padding:9px 13px;border-radius:999px;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.35);opacity:.92">← Этап 3</a>
+</body>
+</html>

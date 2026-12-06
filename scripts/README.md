@@ -29,6 +29,7 @@ git add -A && git commit -m "Обновить данные" && git push
 | `playoff_analytics.py` | Аналитика плей-офф (нужны `sheet_playoff.py` и `scorpion_table.py`) | `python3 scripts/playoff_analytics.py "<ссылка>" -o playoff-analytics.html` |
 | `qualification_analytics.py` | Аналитика кругового этапа (квалификация, лига). Нужны `scorpion_table.py` и `scorpion_rounds.py` | `--stage 24444 -o qualification-analytics.html`; для лиги: `--stage 24446 --no-split --leagues 24444,24445 -o pervaya-liga-analytics.html` |
 | `leagues_summary.py` | Сводная страница по всем этапам: результативность, разницы, распределения, лидеры. Читает уже сгенерированные страницы | `python3 scripts/leagues_summary.py` |
+| `stage3_playoff.py` | Плей-офф 3-го этапа: три сетки, серии и счета со страниц Scorpion | `python3 scripts/stage3_playoff.py` |
 | `alt_schedule.py` | Альтернативное расписание столов: пары из Scorpion сохраняются, номера столов перераспределяются оптимизацией (+1, отдых на торце, баланс по столам/сторонам) | `python3 scripts/alt_schedule.py <URL> -o alt-schedule.html` |
 
 Общие флаги: `-o файл.html`, `--no-open`, `--from-file страница.html`
