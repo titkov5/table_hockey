@@ -740,6 +740,7 @@ function renderRecords() {
 }
 
 function renderBoard() {
+  if (!$("board")) return;
   const showBt = DATA.showBt !== false;
   const rows = DATA.players.map(p => {
     const d = p.ptsDelta;
@@ -1076,6 +1077,7 @@ def main():
                     help="показывать «Общую информацию» и «Рекорды» таблицами")
     ap.add_argument("--summary-bottom", action="store_true",
                     help="перенести «Общую информацию» и «Рекорды» вниз страницы")
+    ap.add_argument("--no-board", action="store_true", help="не показывать лидерборд")
     ap.add_argument("--league-file", action="append", default=[], metavar="ID=PATH")
     ap.add_argument("-o", "--out", default="qualification-analytics.html")
     ap.add_argument("--no-open", dest="open_browser", action="store_false")
@@ -1148,6 +1150,9 @@ def main():
         page = re.sub(r'\n  <section class="panel" id="btPanel">.*?</section>\n', '\n', page, flags=re.S)
     if args.no_compare:
         page = re.sub(r'\n  <section class="panel" id="cmpPanel">.*?</section>\n', '\n', page, flags=re.S)
+    if args.no_board:
+        page = re.sub(r'\n  <section class="panel">\s*<div class="panel-head"><h2>Лидерборд.*?</section>\n',
+                      '\n', page, flags=re.S)
     if args.summary_bottom:
         blocks = []
         for pat in [r'\n  <section class="panel">\s*<div class="panel-head" id="kpiHead".*?</section>\n',
