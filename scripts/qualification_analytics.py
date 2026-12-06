@@ -613,7 +613,7 @@ TEMPLATE = r"""<!DOCTYPE html>
   </section>
 
   <section class="panel" id="leagueTablePanel" style="display:none">
-    <div class="panel-head"><h2>Результаты игр в лиге <span class="hint">все матчи этапа, включая перенесённые из квалификации</span></h2></div>
+    <div class="panel-head"><h2>Результаты игр в лиге <span class="hint">без матчей, перенесённых из квалификации</span></h2></div>
     <div class="table-scroll" id="leagueTable"></div>
   </section>
 
@@ -805,9 +805,9 @@ function renderCarried() {
 
 function renderLeagueTable() {
   const panel = $('leagueTablePanel');
-  if (!DATA.leagueTable || !panel) return;
+  if (!DATA.leagueTable || !DATA.leagueRows || !panel) return;
   panel.style.display = '';
-  const rows = DATA.players.map(p =>
+  const rows = DATA.leagueRows.map(p =>
     `<tr><td>${p.place}</td><td class="l name">${esc(p.name)}</td>` +
     `<td>${p.g}</td><td>${p.w}</td><td>${p.d}</td><td>${p.l}</td>` +
     `<td>${p.gf}:${p.ga}</td><td><b>${p.pts}</b></td></tr>`).join('');
@@ -1151,6 +1151,34 @@ def main():
     A = analyze(data)
     players = A["players"]
 
+    league_table = None
+    if args.league_table:
+        names_all = [p["name"] for p in players]
+        cutoff = len(names_all) - 1  # первый круг (перенесённые) — туры 1..N-1
+        st_l = {nm: dict(g=0, w=0, d=0, l=0, gf=0, ga=0, pts=0) for nm in names_all}
+        for m in data["matches"]:
+            if m["tour"] <= cutoff:
+                continue
+            a, b = data["players"][m["p1"]], data["players"][m["p2"]]
+            x, y = m["g1"], m["g2"]
+            if x is None:
+                continue
+            for nm in (a, b):
+                st_l[nm]["g"] += 1
+            st_l[a]["gf"] += x; st_l[a]["ga"] += y
+            st_l[b]["gf"] += y; st_l[b]["ga"] += x
+            if x > y:
+                st_l[a]["w"] += 1; st_l[b]["l"] += 1; st_l[a]["pts"] += 2
+            elif x < y:
+                st_l[b]["w"] += 1; st_l[a]["l"] += 1; st_l[b]["pts"] += 2
+            else:
+                st_l[a]["d"] += 1; st_l[b]["d"] += 1
+                st_l[a]["pts"] += 1; st_l[b]["pts"] += 1
+        rows = sorted(st_l.items(), key=lambda kv: (-kv[1]["pts"], -(kv[1]["gf"] - kv[1]["ga"]), -kv[1]["gf"]))
+        league_table = [{"place": i, "name": nm, "g": v["g"], "w": v["w"], "d": v["d"],
+                         "l": v["l"], "gf": v["gf"], "ga": v["ga"], "pts": v["pts"]}
+                        for i, (nm, v) in enumerate(rows, 1)]
+
     carried = None
     if args.carried_from:
         names = {p["name"] for p in players}
@@ -1225,6 +1253,7 @@ def main():
         "bt": A["bt"], "compare": cmp_list, "split": split,
         "showBt": not args.no_bt, "showCompare": not args.no_compare,
         "tables": args.tables, "carried": carried, "leagueTable": args.league_table,
+        "leagueRows": league_table,
     }
     page = build_html(out)
     if args.no_bt:
