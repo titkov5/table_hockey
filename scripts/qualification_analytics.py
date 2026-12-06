@@ -612,6 +612,11 @@ TEMPLATE = r"""<!DOCTYPE html>
     <div class="note">Счёт из матчей квалификации; строки и столбцы — в порядке итоговых мест. Зелёный — победа игрока строки, жёлтый — ничья, красный — поражение.</div>
   </section>
 
+  <section class="panel" id="leagueTablePanel" style="display:none">
+    <div class="panel-head"><h2>Результаты игр в лиге <span class="hint">все матчи этапа, включая перенесённые из квалификации</span></h2></div>
+    <div class="table-scroll" id="leagueTable"></div>
+  </section>
+
   <section class="panel" id="tourPanel">
     <div class="panel-head">
       <h2>Таблица после тура <span class="hint" id="tourHint"></span></h2>
@@ -796,6 +801,19 @@ function renderCarried() {
     return `<div class="rowlbl">${i + 1}. ${esc(name)}</div>${cells}`;
   }).join('');
   $('carried').innerHTML = head + rows + '</div>';
+}
+
+function renderLeagueTable() {
+  const panel = $('leagueTablePanel');
+  if (!DATA.leagueTable || !panel) return;
+  panel.style.display = '';
+  const rows = DATA.players.map(p =>
+    `<tr><td>${p.place}</td><td class="l name">${esc(p.name)}</td>` +
+    `<td>${p.g}</td><td>${p.w}</td><td>${p.d}</td><td>${p.l}</td>` +
+    `<td>${p.gf}:${p.ga}</td><td><b>${p.pts}</b></td></tr>`).join('');
+  $('leagueTable').innerHTML = `<table><thead><tr><th>Место</th><th class="l">Игрок</th>` +
+    `<th title="Игры">И</th><th>В</th><th>Н</th><th>П</th><th>Шайбы</th><th>Очки</th></tr></thead>` +
+    `<tbody>${rows}</tbody></table>`;
 }
 
 function renderMap() {
@@ -1048,7 +1066,7 @@ function render() {
     const sp = $('splitPanel'); if (sp) sp.style.display = 'none';
     const tb = $('topBtn'); if (tb) tb.style.display = 'none';
   }
-  renderCarried(); renderBt(); renderComparison(); renderFooter();
+  renderCarried(); renderLeagueTable(); renderBt(); renderComparison(); renderFooter();
 }
 
 $('tourSlider') && $('tourSlider').addEventListener('input', e => setTour(+e.target.value - 1));
@@ -1105,6 +1123,8 @@ def main():
     ap.add_argument("--no-compare", action="store_true", help="не показывать сравнение этапов")
     ap.add_argument("--carried-from", metavar="STAGE",
                     help="этап, из которого перенесены результаты (напр. 24566 для лиг)")
+    ap.add_argument("--league-table", action="store_true",
+                    help="добавить таблицу по результатам игр в лиге")
     ap.add_argument("--tables", action="store_true",
                     help="показывать «Общую информацию» и «Рекорды» таблицами")
     ap.add_argument("--summary-bottom", action="store_true",
@@ -1204,7 +1224,7 @@ def main():
         "tourTables": A["tourTables"],
         "bt": A["bt"], "compare": cmp_list, "split": split,
         "showBt": not args.no_bt, "showCompare": not args.no_compare,
-        "tables": args.tables, "carried": carried,
+        "tables": args.tables, "carried": carried, "leagueTable": args.league_table,
     }
     page = build_html(out)
     if args.no_bt:
