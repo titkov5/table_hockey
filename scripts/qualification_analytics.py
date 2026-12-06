@@ -1161,6 +1161,8 @@ def main():
             page = page.replace(a, '__MAP_BLOCK__', 1)
             page = page.replace(b, a, 1)
             page = page.replace('__MAP_BLOCK__', b, 1)
+    if args.no_split:
+        page = re.sub(r'\n  <section class="panel" id="splitPanel">.*?</section>\n', '\n', page, flags=re.S)
     if args.no_board:
         page = re.sub(r'\n  <section class="panel">\s*<div class="panel-head"><h2>Лидерборд.*?</section>\n',
                       '\n', page, flags=re.S)
