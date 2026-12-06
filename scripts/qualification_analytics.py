@@ -1078,6 +1078,8 @@ def main():
     ap.add_argument("--summary-bottom", action="store_true",
                     help="перенести «Общую информацию» и «Рекорды» вниз страницы")
     ap.add_argument("--no-board", action="store_true", help="не показывать лидерборд")
+    ap.add_argument("--swap-map-tour", action="store_true",
+                    help="поменять местами «Карту матчей» и «Таблицу после тура»")
     ap.add_argument("--league-file", action="append", default=[], metavar="ID=PATH")
     ap.add_argument("-o", "--out", default="qualification-analytics.html")
     ap.add_argument("--no-open", dest="open_browser", action="store_false")
@@ -1150,6 +1152,15 @@ def main():
         page = re.sub(r'\n  <section class="panel" id="btPanel">.*?</section>\n', '\n', page, flags=re.S)
     if args.no_compare:
         page = re.sub(r'\n  <section class="panel" id="cmpPanel">.*?</section>\n', '\n', page, flags=re.S)
+    if args.swap_map_tour:
+        m1 = re.search(r'\n  <section class="panel">\s*<div class="panel-head"><h2>Карта матчей.*?</section>\n',
+                       page, flags=re.S)
+        m2 = re.search(r'\n  <section class="panel" id="tourPanel">.*?</section>\n', page, flags=re.S)
+        if m1 and m2:
+            a, b = m1.group(0), m2.group(0)
+            page = page.replace(a, '__MAP_BLOCK__', 1)
+            page = page.replace(b, a, 1)
+            page = page.replace('__MAP_BLOCK__', b, 1)
     if args.no_board:
         page = re.sub(r'\n  <section class="panel">\s*<div class="panel-head"><h2>Лидерборд.*?</section>\n',
                       '\n', page, flags=re.S)
