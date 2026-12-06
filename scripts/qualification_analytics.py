@@ -1074,6 +1074,8 @@ def main():
     ap.add_argument("--no-compare", action="store_true", help="не показывать сравнение этапов")
     ap.add_argument("--tables", action="store_true",
                     help="показывать «Общую информацию» и «Рекорды» таблицами")
+    ap.add_argument("--summary-bottom", action="store_true",
+                    help="перенести «Общую информацию» и «Рекорды» вниз страницы")
     ap.add_argument("--league-file", action="append", default=[], metavar="ID=PATH")
     ap.add_argument("-o", "--out", default="qualification-analytics.html")
     ap.add_argument("--no-open", dest="open_browser", action="store_false")
@@ -1146,6 +1148,16 @@ def main():
         page = re.sub(r'\n  <section class="panel" id="btPanel">.*?</section>\n', '\n', page, flags=re.S)
     if args.no_compare:
         page = re.sub(r'\n  <section class="panel" id="cmpPanel">.*?</section>\n', '\n', page, flags=re.S)
+    if args.summary_bottom:
+        blocks = []
+        for pat in [r'\n  <section class="panel">\s*<div class="panel-head" id="kpiHead".*?</section>\n',
+                    r'\n  <section class="panel">\s*<div class="panel-head"><h2>Рекорды</h2></div>.*?</section>\n']:
+            m = re.search(pat, page, flags=re.S)
+            if m:
+                blocks.append(m.group(0))
+                page = page.replace(m.group(0), '\n', 1)
+        if blocks:
+            page = page.replace('\n</main>', ''.join(blocks) + '\n</main>', 1)
     with open(args.out, "w", encoding="utf-8") as f:
         f.write(page)
 
