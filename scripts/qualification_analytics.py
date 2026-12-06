@@ -373,11 +373,13 @@ def analyze(data):
     tour_tables = []
     if tours:
         series = []
+        pts_series = []
         for t in tours:
             s = stats_for(players, matches, upto=t)
             o = rank_order(players, s, matches, upto=t)
             pos = {n: i + 1 for i, n in enumerate(o)}
             series.append(pos)
+            pts_series.append({n: s[n]["pts"] for n in players})
             rows = []
             for i, n in enumerate(o):
                 st_ = s[n]
@@ -387,7 +389,8 @@ def analyze(data):
             played = sum(x["g"] for x in s.values()) // 2
             tour_tables.append({"tour": t, "rows": rows, "played": played})
         race = {"tours": tours, "order": order,
-                "pos": {n: [series[k][n] for k in range(len(tours))] for n in order}}
+                "pos": {n: [series[k][n] for k in range(len(tours))] for n in order},
+                "pts": {n: [pts_series[k][n] for k in range(len(tours))] for n in order}}
 
     return {
         "players": plist, "kpi": kpi, "records": records,
@@ -865,13 +868,13 @@ function renderChart() {
     hover.innerHTML = '';
     hover.appendChild(svgEl('line', { x1: x(i), y1: PAD.t, x2: x(i), y2: CH_H - PAD.b, stroke: '#8d9bad', 'stroke-dasharray': '3 4', opacity: .6 }));
     const items = names.filter(nm => state.visible.has(nm))
-      .map(nm => ({ nm, p: R.pos[nm][i] }))
+      .map(nm => ({ nm, p: R.pos[nm][i], pts: R.pts ? R.pts[nm][i] : null }))
       .sort((a, b) => a.p - b.p);
     items.forEach(it => {
       hover.appendChild(svgEl('circle', { cx: x(i), cy: y(it.p), r: 4.4, fill: 'none', stroke: COLOR[it.nm], 'stroke-width': 2 }));
     });
     tip.innerHTML = `<div class="tt">После тура ${R.tours[i]}</div>` + items.map(it =>
-      `<div class="row"><span class="nm"><span class="sw" style="display:inline-block;width:9px;height:9px;border-radius:2px;background:${COLOR[it.nm]};margin-right:6px"></span>${esc(it.nm)}</span><b>${it.p} место</b></div>`).join('');
+      `<div class="row"><span class="nm"><span class="sw" style="display:inline-block;width:9px;height:9px;border-radius:2px;background:${COLOR[it.nm]};margin-right:6px"></span>${esc(it.nm)}</span><b>${it.p} место${it.pts != null ? ' · ' + it.pts + ' очк.' : ''}</b></div>`).join('');
     tip.classList.add('show');
     const boxRect = box.getBoundingClientRect();
     let left = ev.clientX - boxRect.left + box.scrollLeft + 14;
