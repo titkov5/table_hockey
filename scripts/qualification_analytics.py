@@ -606,6 +606,11 @@ TEMPLATE = r"""<!DOCTYPE html>
     <div class="note">Строки и столбцы — в порядке итоговых мест. Зелёный — победа игрока строки, жёлтый — ничья, красный — поражение.</div>
   </section>
 
+  <section class="panel" id="carriedPanel">
+    <div class="panel-head"><h2>Результаты из квалификации <span class="hint">перенесены в лигу</span></h2></div>
+    <div class="table-scroll" id="carried"></div>
+  </section>
+
   <section class="panel" id="tourPanel">
     <div class="panel-head">
       <h2>Таблица после тура <span class="hint" id="tourHint"></span></h2>
@@ -769,6 +774,17 @@ function renderBoard() {
     <th title="Средние забитые">Ср. заб.</th><th title="Средние пропущенные">Ср. проп.</th>
     ${showBt ? '<th title="Рейтинг силы, 0–100">Сила</th>' : ''}
   </tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+function renderCarried() {
+  const C = DATA.carried;
+  const panel = $('carriedPanel');
+  if (!C || !C.matches || !C.matches.length) { if (panel) panel.style.display = 'none'; return; }
+  const rows = C.matches.map(m =>
+    `<tr><td>${m.tour}</td><td class="l">${esc(m.p1)} — ${esc(m.p2)}</td>` +
+    `<td><b>${m.g1}:${m.g2}</b></td></tr>`).join('');
+  $('carried').innerHTML = `<table><thead><tr><th>Тур квал.</th><th class="l">Пара</th><th>Счёт</th></tr></thead>` +
+    `<tbody>${rows}</tbody></table>`;
 }
 
 function renderMap() {
@@ -1021,7 +1037,7 @@ function render() {
     const sp = $('splitPanel'); if (sp) sp.style.display = 'none';
     const tb = $('topBtn'); if (tb) tb.style.display = 'none';
   }
-  renderBt(); renderComparison(); renderFooter();
+  renderCarried(); renderBt(); renderComparison(); renderFooter();
 }
 
 $('tourSlider') && $('tourSlider').addEventListener('input', e => setTour(+e.target.value - 1));
@@ -1076,6 +1092,8 @@ def main():
                     help="не показывать разделение на лиги (для страниц самих лиг)")
     ap.add_argument("--no-bt", action="store_true", help="не показывать рейтинг силы")
     ap.add_argument("--no-compare", action="store_true", help="не показывать сравнение этапов")
+    ap.add_argument("--carried-from", metavar="STAGE",
+                    help="этап, из которого перенесены результаты (напр. 24566 для лиг)")
     ap.add_argument("--tables", action="store_true",
                     help="показывать «Общую информацию» и «Рекорды» таблицами")
     ap.add_argument("--summary-bottom", action="store_true",
@@ -1101,6 +1119,25 @@ def main():
 
     A = analyze(data)
     players = A["players"]
+
+    carried = None
+    if args.carried_from:
+        names = {p["name"] for p in players}
+        try:
+            raw = sr.fetch_url(HOST + args.carried_from + "/matches/")
+            raw = raw.replace("&nbsp;", " ").replace("\xa0", " ")
+            c_title, c_groups = sr.parse_matches_page(raw)
+            items = []
+            for m in c_groups[0]["matches"]:
+                p1, p2 = c_groups[0]["players"][m["p1"]], c_groups[0]["players"][m["p2"]]
+                if p1 in names and p2 in names and m["g1"] is not None:
+                    items.append({"tour": m["tour"], "p1": p1, "p2": p2,
+                                  "g1": m["g1"], "g2": m["g2"]})
+            items.sort(key=lambda x: (x["tour"], x["p1"], x["p2"]))
+            carried = {"title": c_title, "matches": items}
+            print(f"  перенесённые результаты из этапа {args.carried_from}: {len(items)} матчей")
+        except Exception as e:  # noqa: BLE001
+            print(f"  не удалось загрузить перенесённые результаты: {e}", file=sys.stderr)
     top_n = min(args.top, len(players))
     top = players[:top_n]
     bottom = players[top_n:]
@@ -1148,7 +1185,7 @@ def main():
         "tourTables": A["tourTables"],
         "bt": A["bt"], "compare": cmp_list, "split": split,
         "showBt": not args.no_bt, "showCompare": not args.no_compare,
-        "tables": args.tables,
+        "tables": args.tables, "carried": carried,
     }
     page = build_html(out)
     if args.no_bt:

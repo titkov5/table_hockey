@@ -65,13 +65,13 @@ echo "→ 3 этап: аналитика Высшей лиги…"
 python3 scripts/qualification_analytics.py --stage 24583 \
   --title "3 этап Чемпионата Куйбышева 26/27 — аналитика Высшей лиги" \
   --no-split --no-bt --no-board --no-compare --tables --summary-bottom --swap-map-tour \
-  --leagues 24566,24584 --no-open -o etap3-vyshaya.html
+  --carried-from 24566 --leagues 24566,24584 --no-open -o etap3-vyshaya.html
 
 echo "→ 3 этап: аналитика Первой лиги…"
 python3 scripts/qualification_analytics.py --stage 24584 \
   --title "3 этап Чемпионата Куйбышева 26/27 — аналитика Первой лиги" \
   --no-split --no-bt --no-board --no-compare --tables --summary-bottom --swap-map-tour \
-  --leagues 24566,24583 --no-open -o etap3-pervaya.html
+  --carried-from 24566 --leagues 24566,24583 --no-open -o etap3-pervaya.html
 
 echo "→ 3 этап: плей-офф…"
 python3 scripts/stage3_playoff.py --no-open
