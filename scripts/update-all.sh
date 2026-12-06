@@ -58,7 +58,7 @@ python3 scripts/scorpion_table.py "https://th.sportscorpion.com/rus/tournament/s
 echo "→ 3 этап: аналитика квалификации…"
 python3 scripts/qualification_analytics.py --stage 24566 \
   --title "3 этап Чемпионата Куйбышева 26/27 — аналитика квалификации" \
-  --top 8 --tables --no-bt --no-board --no-split --summary-bottom --swap-map-tour \
+  --top 8 --tables --no-bt --no-board --no-split --no-compare --summary-bottom --swap-map-tour \
   --leagues 24583,24584 --no-open -o etap3-qual-analytics.html
 
 echo "→ 3 этап: аналитика Высшей лиги…"
