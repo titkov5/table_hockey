@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Чайный Кубок. II этап Кубка Столицы - Квалификация — гонка по турам</title>
+<style>
+  :root{
+    --bg:#0e1116;--panel:#161b23;--panel2:#1c232d;--line:#2a3442;
+    --text:#e6edf3;--muted:#8d9bad;--accent:#58a6ff;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+  a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+  header.top{padding:36px 0 10px}
+  .back{display:inline-block;margin-bottom:12px;color:var(--muted);font-size:12.5px}
+  .kicker{color:var(--accent);font-size:12px;text-transform:uppercase;letter-spacing:1.2px;font-weight:600}
+  h1{margin:8px 0 10px;font-size:27px;line-height:1.2;font-weight:700;letter-spacing:-.2px}
+  .lead{color:var(--muted);font-size:14.5px;max-width:900px}
+  .meta{color:#71809a;font-size:12.5px;margin-top:12px;display:flex;flex-wrap:wrap;gap:4px 14px}
+  main{padding:20px 0 40px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:15px 16px 17px;margin-bottom:16px}
+  .panel-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+  h2{margin:0;font-size:15px;font-weight:600;letter-spacing:.2px}
+  h2 .hint{color:var(--muted);font-weight:400;font-size:12.5px;margin-left:8px}
+  .controls{display:flex;gap:8px;flex-wrap:wrap}
+  .btn{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:12.5px;cursor:pointer;font-family:inherit}
+  .btn:hover{border-color:#3d4c60}
+  .legend{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px}
+  .lg{display:inline-flex;align-items:center;gap:6px;background:var(--panel2);color:var(--text);border:1px solid var(--line);
+      border-radius:999px;padding:4px 10px;font-size:12.5px;cursor:pointer;font-family:inherit}
+  .lg:hover{border-color:#3d4c60}
+  .lg.off{opacity:.42}
+  .lg .sw{width:10px;height:10px;border-radius:3px}
+  .chart-box{position:relative;overflow-x:auto;background:#0f141b;border:1px solid var(--line);border-radius:12px;padding:8px}
+  .chart-box svg{min-width:640px;width:100%;height:auto;display:block}
+  .chart-tip{position:absolute;top:0;left:0;pointer-events:none;background:#0b0f14;border:1px solid #334154;
+    border-radius:10px;padding:8px 10px;font-size:12px;line-height:1.5;box-shadow:0 8px 24px rgba(0,0,0,.45);
+    opacity:0;transition:opacity .1s;z-index:5;white-space:nowrap}
+  .chart-tip.show{opacity:1}
+  .chart-tip .tt{color:var(--muted);font-size:11.5px;margin-bottom:4px}
+  .chart-tip .row{display:flex;align-items:center;gap:8px;justify-content:space-between}
+  .chart-tip .row .nm{overflow:hidden;text-overflow:ellipsis;max-width:190px}
+  .chart-tip .row b{white-space:nowrap}
+  footer{color:#5d6b7d;font-size:12px;line-height:1.7;padding:12px 0 40px;border-top:1px solid var(--line);margin-top:8px;overflow-wrap:anywhere}
+  @media (max-width:640px){h1{font-size:21px} .panel{padding:12px 12px 14px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="back" href="index.html">← Все турниры</a>
+    <div class="kicker">Чайный Кубок · II этап Кубка Столицы · квалификация</div>
+    <h1>Чайный Кубок. II этап Кубка Столицы - Квалификация</h1>
+    <div class="lead">Гонка по турам: место игрока после каждого тура. Клик по имени — скрыть/показать линию,
+      наведение — место и очки после тура.</div>
+    <div class="meta">
+      <span>групп: 2</span>
+      <span>игроков: 27</span>
+      <span>матчей: 169</span>
+      <span>обновлено 12.12.2026 19:34</span>
+      <span><a href="https://th.sportscorpion.com/rus/tournament/stage/24610/matches/">источник</a></span>
+    </div>
+  </header>
+  <main>
+    
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Группа 1 <span class="hint">13 игроков · 13 туров · 78 матчей</span></h2>
+      <div class="controls">
+        <button class="btn" type="button" data-all="0">Все линии</button>
+        <button class="btn" type="button" data-none="0">Скрыть все</button>
+      </div>
+    </div>
+    <div class="legend" id="legend0"></div>
+    <div class="chart-box" id="box0"><div class="chart-tip" id="tip0"></div></div>
+  </section>
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Группа 2 <span class="hint">14 игроков · 15 туров · 91 матчей</span></h2>
+      <div class="controls">
+        <button class="btn" type="button" data-all="1">Все линии</button>
+        <button class="btn" type="button" data-none="1">Скрыть все</button>
+      </div>
+    </div>
+    <div class="legend" id="legend1"></div>
+    <div class="chart-box" id="box1"><div class="chart-tip" id="tip1"></div></div>
+  </section>
+  </main>
+  <footer>
+    Источник: <a href="https://th.sportscorpion.com/rus/tournament/stage/24610/matches/">https://th.sportscorpion.com/rus/tournament/stage/24610/matches/</a>.
+    Страница собрана скриптом <code>scripts/race_dashboard.py</code>.
+  </footer>
+</div>
+<script>
+const DATA = {"groups":[{"name":"Группа 1","players":["Станислав Капсамун","Александр Гришаев","Дмитрий Петров","Юрий Попов","Андрей Пономарев","Сергей Некрасов","Дарья Обухова","Олег Шарунов","Данила Шарунов","Пётр Можаев","Алексей Рымаренко","Владислав Момат","Денис Дудкин"],"tours":[1,2,3,4,5,6,7,8,9,10,11,12,13],"matches":78,"pos":{"Станислав Капсамун":[1,2,2,5,3,6,7,5,4,5,5,4,5],"Александр Гришаев":[13,8,5,2,4,7,8,8,8,10,10,11,11],"Дмитрий Петров":[6,4,1,1,1,1,1,1,1,1,1,2,2],"Юрий Попов":[7,10,6,9,11,8,9,10,12,8,8,8,9],"Андрей Пономарев":[10,7,10,6,7,4,5,6,6,6,7,6,6],"Сергей Некрасов":[5,3,7,4,6,10,11,13,11,12,12,12,12],"Дарья Обухова":[3,6,11,12,10,9,6,4,5,4,3,5,3],"Олег Шарунов":[11,13,13,13,13,11,13,11,13,13,13,13,13],"Данила Шарунов":[2,9,9,11,12,13,12,9,7,9,9,9,7],"Пётр Можаев":[12,12,12,8,9,12,10,12,9,7,6,7,8],"Алексей Рымаренко":[9,11,8,10,8,5,4,3,3,2,2,1,1],"Владислав Момат":[4,1,4,7,5,3,3,7,10,11,11,10,10],"Денис Дудкин":[8,5,3,3,2,2,2,2,2,3,4,3,4]},"pts":{"Станислав Капсамун":[2,3,4,4,6,6,6,8,10,12,12,14,14],"Александр Гришаев":[0,2,4,6,6,6,6,6,7,7,8,8,8],"Дмитрий Петров":[1,3,5,7,8,8,10,12,12,13,14,15,17],"Юрий Попов":[1,1,3,3,3,5,6,6,6,8,10,10,10],"Андрей Пономарев":[0,2,2,4,4,6,7,7,9,9,10,11,13],"Сергей Некрасов":[2,3,3,5,5,5,5,5,6,6,6,7,7],"Дарья Обухова":[2,2,2,2,3,5,7,9,10,12,13,13,15],"Олег Шарунов":[0,0,0,0,2,4,4,6,6,6,6,6,6],"Данила Шарунов":[2,2,2,2,2,2,4,6,7,7,8,10,12],"Пётр Можаев":[0,0,1,3,3,4,5,5,7,9,11,11,12],"Алексей Рымаренко":[0,0,2,2,4,6,7,9,10,12,14,16,18],"Владислав Момат":[2,4,4,4,6,7,7,7,7,7,7,9,9],"Денис Дудкин":[0,2,4,6,8,8,10,10,11,12,13,14,15]}},{"name":"Группа 2","players":["Вадим Лебедев","Денис Катков","Никита Шарунов","Андрей Чугуев","Константин Авдеев","Алексей Дуяков","Артем Смирнов","Сергей Пугачёв","Виктор Побережный","Сергей Акчурин","Валентин Павлов","Владимир Арешкин","Антон Руненков","Владимир Киселёв"],"tours":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15],"matches":91,"pos":{"Вадим Лебедев":[6,2,2,2,1,1,1,1,1,1,1,1,1,1,3],"Денис Катков":[9,10,12,10,7,8,7,5,7,9,7,6,7,5,6],"Никита Шарунов":[4,1,1,1,2,2,4,6,4,4,5,7,6,7,7],"Андрей Чугуев":[11,13,9,5,5,6,6,10,11,11,11,11,11,11,11],"Константин Авдеев":[2,3,6,4,6,7,10,7,6,8,9,8,10,10,8],"Алексей Дуяков":[13,14,14,14,14,14,14,14,14,14,14,14,14,14,14],"Артем Смирнов":[5,9,10,11,9,10,11,11,9,10,10,10,9,9,10],"Сергей Пугачёв":[10,12,13,13,11,13,13,13,13,13,13,13,13,13,13],"Виктор Побережный":[3,8,8,8,10,11,9,8,8,7,6,5,5,6,5],"Сергей Акчурин":[12,11,11,12,13,12,12,12,12,12,12,12,12,12,12],"Валентин Павлов":[1,4,5,6,4,3,2,2,2,2,2,3,3,3,2],"Владимир Арешкин":[14,6,7,9,12,9,8,9,10,6,8,9,8,8,9],"Антон Руненков":[7,7,4,3,3,4,3,3,3,3,3,2,2,2,1],"Владимир Киселёв":[8,5,3,7,8,5,5,4,5,5,4,4,4,4,4]},"pts":{"Вадим Лебедев":[2,4,6,8,10,12,12,12,14,16,18,19,20,21,21],"Денис Катков":[0,0,0,2,4,4,6,8,8,8,10,12,13,15,15],"Никита Шарунов":[2,4,6,8,8,8,8,8,10,12,12,12,14,15,15],"Андрей Чугуев":[0,0,2,4,6,6,6,6,6,6,6,8,8,8,9],"Константин Авдеев":[2,4,4,5,5,5,5,7,9,9,9,10,10,10,12],"Алексей Дуяков":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"Артем Смирнов":[2,2,2,2,4,4,4,6,8,8,8,9,10,10,11],"Сергей Пугачёв":[0,0,0,0,2,2,2,2,2,2,2,2,2,4,4],"Виктор Побережный":[2,2,2,3,3,3,5,7,8,9,11,13,15,15,17],"Сергей Акчурин":[0,0,0,0,0,2,2,3,3,3,3,3,5,5,5],"Валентин Павлов":[2,2,4,4,6,8,10,11,13,14,16,17,17,19,21],"Владимир Арешкин":[0,2,2,2,2,4,6,6,7,9,9,9,11,11,11],"Антон Руненков":[0,2,4,6,6,8,10,10,12,14,16,18,18,20,22],"Владимир Киселёв":[0,2,4,4,4,6,8,10,10,12,14,14,15,17,19]}}],"colors":["#58a6ff","#f0883e","#3fb950","#f85149","#bc8cff","#d29922","#39c5cf","#ff7b72","#a5d6ff","#7ee787","#ffa657","#d2a8ff","#56d364","#ff9bce","#79c0ff","#e3b341"]};
+const COLOR = {};
+const NS = 'http://www.w3.org/2000/svg';
+const CH_W = 1000, CH_H = 430;
+const PAD = { l: 42, r: 18, t: 18, b: 32 };
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const fmt = v => String(v);
+
+function svgEl(tag, attrs) {
+  const el = document.createElementNS(NS, tag);
+  for (const k in attrs) el.setAttribute(k, attrs[k]);
+  return el;
+}
+
+function initGroup(gi) {
+  const G = DATA.groups[gi];
+  const names = G.players;
+  names.forEach((nm, i) => { COLOR[nm] = DATA.colors[i % DATA.colors.length]; });
+  const state = { visible: new Set(names) };
+  G._state = state;
+
+  function renderLegend() {
+    $('legend' + gi).innerHTML = names.map(nm =>
+      `<button type="button" class="lg ${state.visible.has(nm) ? '' : 'off'}" data-n="${esc(nm)}">` +
+      `<span class="sw" style="background:${COLOR[nm]}"></span>${esc(nm)}</button>`).join('');
+    $('legend' + gi).querySelectorAll('.lg').forEach(el => el.addEventListener('click', () => {
+      const nm = el.dataset.n;
+      if (state.visible.has(nm)) state.visible.delete(nm); else state.visible.add(nm);
+      renderLegend(); renderChart();
+    }));
+  }
+
+  function renderChart() {
+    const box = $('box' + gi);
+    box.querySelectorAll('svg').forEach(el => el.remove());
+    const n = names.length, T = G.tours.length;
+    const x = i => T > 1 ? PAD.l + i * (CH_W - PAD.l - PAD.r) / (T - 1) : (CH_W - PAD.l) / 2;
+    const y = p => n > 1 ? PAD.t + (p - 1) * (CH_H - PAD.t - PAD.b) / (n - 1) : (CH_H - PAD.t - PAD.b) / 2 + PAD.t;
+    const svg = svgEl('svg', { viewBox: `0 0 ${CH_W} ${CH_H}` });
+    const cap = svgEl('text', { x: 11, y: (PAD.t + CH_H - PAD.b) / 2, fill: '#7f8ea3', 'font-size': 11,
+      'text-anchor': 'middle', transform: `rotate(-90 11 ${(PAD.t + CH_H - PAD.b) / 2})` });
+    cap.textContent = 'место'; svg.appendChild(cap);
+    for (let p = 1; p <= n; p++) {
+      svg.appendChild(svgEl('line', { x1: PAD.l, y1: y(p), x2: CH_W - PAD.r, y2: y(p), stroke: '#222b37' }));
+      const t = svgEl('text', { x: PAD.l - 8, y: y(p) + 4, fill: '#7f8ea3', 'font-size': 11, 'text-anchor': 'end' });
+      t.textContent = p; svg.appendChild(t);
+    }
+    G.tours.forEach((tour, i) => {
+      svg.appendChild(svgEl('line', { x1: x(i), y1: PAD.t, x2: x(i), y2: CH_H - PAD.b, stroke: '#1c232d' }));
+      const every = Math.ceil(T / 14);
+      if (T <= 15 || i % every === 0 || i === T - 1) {
+        const t = svgEl('text', { x: x(i), y: CH_H - PAD.b + 16, fill: '#7f8ea3', 'font-size': 11, 'text-anchor': 'middle' });
+        t.textContent = tour; svg.appendChild(t);
+      }
+    });
+    for (const nm of names) {
+      if (!state.visible.has(nm)) continue;
+      const color = COLOR[nm];
+      const points = G.pos[nm].map((p, i) => `${x(i)},${y(p)}`).join(' ');
+      svg.appendChild(svgEl('polyline', { points, fill: 'none', stroke: color, 'stroke-width': 2,
+        'stroke-linejoin': 'round', 'stroke-linecap': 'round', opacity: .95 }));
+      G.pos[nm].forEach((p, i) => {
+        svg.appendChild(svgEl('circle', { cx: x(i), cy: y(p), r: 2.4, fill: color }));
+      });
+    }
+    const hover = svgEl('g', { id: 'hover' + gi });
+    svg.appendChild(hover);
+    const over = svgEl('rect', { x: PAD.l, y: PAD.t, width: CH_W - PAD.l - PAD.r, height: CH_H - PAD.t - PAD.b,
+      fill: 'transparent', style: 'cursor:crosshair' });
+    svg.appendChild(over);
+    const tip = $('tip' + gi);
+    over.addEventListener('mousemove', ev => {
+      const rect = svg.getBoundingClientRect();
+      const sx = (ev.clientX - rect.left) / rect.width * CH_W;
+      let i = T > 1 ? Math.round((sx - PAD.l) / ((CH_W - PAD.l - PAD.r) / (T - 1))) : 0;
+      i = Math.max(0, Math.min(T - 1, i));
+      hover.innerHTML = '';
+      hover.appendChild(svgEl('line', { x1: x(i), y1: PAD.t, x2: x(i), y2: CH_H - PAD.b,
+        stroke: '#8d9bad', 'stroke-dasharray': '3 4', opacity: .6 }));
+      const items = names.filter(nm => state.visible.has(nm))
+        .map(nm => ({ nm, p: G.pos[nm][i], pts: G.pts[nm][i] }))
+        .sort((a, b) => a.p - b.p);
+      items.forEach(it => {
+        hover.appendChild(svgEl('circle', { cx: x(i), cy: y(it.p), r: 4.4, fill: 'none',
+          stroke: COLOR[it.nm], 'stroke-width': 2 }));
+      });
+      tip.innerHTML = `<div class="tt">После тура ${G.tours[i]}</div>` + items.map(it =>
+        `<div class="row"><span class="nm"><span style="display:inline-block;width:9px;height:9px;border-radius:2px;` +
+        `background:${COLOR[it.nm]};margin-right:6px"></span>${esc(it.nm)}</span>` +
+        `<b>${it.p} место · ${fmt(it.pts)} очк.</b></div>`).join('');
+      tip.classList.add('show');
+      const boxRect = box.getBoundingClientRect();
+      let left = ev.clientX - boxRect.left + box.scrollLeft + 14;
+      let top = ev.clientY - boxRect.top + box.scrollTop + 12;
+      const maxLeft = box.scrollLeft + box.clientWidth;
+      if (left + tip.offsetWidth > maxLeft - 4) left = ev.clientX - boxRect.left + box.scrollLeft - tip.offsetWidth - 14;
+      const maxTop = box.scrollTop + box.clientHeight;
+      if (top + tip.offsetHeight > maxTop) top = maxTop - tip.offsetHeight - 4;
+      tip.style.left = Math.max(2, left) + 'px';
+      tip.style.top = Math.max(2, top) + 'px';
+    });
+    over.addEventListener('mouseleave', () => { hover.innerHTML = ''; tip.classList.remove('show'); });
+    box.appendChild(svg);
+  }
+
+  $('legend' + gi).parentElement.querySelectorAll('[data-all]').forEach(b => {
+    if (+b.dataset.all !== gi) return;
+    b.addEventListener('click', () => { state.visible = new Set(names); renderLegend(); renderChart(); });
+  });
+  $('legend' + gi).parentElement.querySelectorAll('[data-none]').forEach(b => {
+    if (+b.dataset.none !== gi) return;
+    b.addEventListener('click', () => { state.visible = new Set(); renderLegend(); renderChart(); });
+  });
+
+  renderLegend(); renderChart();
+}
+
+DATA.groups.forEach((_, gi) => initGroup(gi));
+</script>
+</body>
+</html>
