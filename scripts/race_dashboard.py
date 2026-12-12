@@ -65,9 +65,12 @@ def build_groups(stage):
             for p in players:
                 pos[p].append(place[p])
                 pts[p].append(s[p]["pts"])
+        games = [{"tour": m["tour"], "p1": players[m["p1"]], "p2": players[m["p2"]],
+                  "g1": m["g1"], "g2": m["g2"]}
+                 for m in matches if m["g1"] is not None]
         out.append({"name": g.get("name") or "Группа",
                     "players": players, "tours": tours,
-                    "matches": sum(1 for m in matches if m["g1"] is not None),
+                    "matches": len(games), "games": games,
                     "pos": pos, "pts": pts})
     return title, out
 
@@ -134,12 +137,15 @@ def build_html(title, groups, source_url, updated):
   .chart-box svg{{min-width:640px;width:100%;height:auto;display:block}}
   .chart-tip{{position:absolute;top:0;left:0;pointer-events:none;background:#0b0f14;border:1px solid #334154;
     border-radius:10px;padding:8px 10px;font-size:12px;line-height:1.5;box-shadow:0 8px 24px rgba(0,0,0,.45);
-    opacity:0;transition:opacity .1s;z-index:5;white-space:nowrap}}
+    opacity:0;transition:opacity .1s;z-index:5;white-space:normal;max-width:380px}}
   .chart-tip.show{{opacity:1}}
   .chart-tip .tt{{color:var(--muted);font-size:11.5px;margin-bottom:4px}}
   .chart-tip .row{{display:flex;align-items:center;gap:8px;justify-content:space-between}}
   .chart-tip .row .nm{{overflow:hidden;text-overflow:ellipsis;max-width:190px}}
   .chart-tip .row b{{white-space:nowrap}}
+  .chart-tip .mtitle{{color:var(--muted);font-size:11.5px;margin:8px 0 4px;padding-top:6px;border-top:1px solid #223042}}
+  .chart-tip .mrow{{display:flex;justify-content:space-between;gap:10px;color:#c5d2e2;font-size:11.5px;padding:1px 0}}
+  .chart-tip .mrow .sc{{color:#e6edf3;font-weight:600;white-space:nowrap}}
   footer{{color:#5d6b7d;font-size:12px;line-height:1.7;padding:12px 0 40px;border-top:1px solid var(--line);margin-top:8px;overflow-wrap:anywhere}}
   @media (max-width:640px){{h1{{font-size:21px}} .panel{{padding:12px 12px 14px}}}}
 </style>
@@ -256,10 +262,15 @@ function initGroup(gi) {{
         hover.appendChild(svgEl('circle', {{ cx: x(i), cy: y(it.p), r: 4.4, fill: 'none',
           stroke: COLOR[it.nm], 'stroke-width': 2 }}));
       }});
+      const ms = G.games.filter(m => m.tour === G.tours[i] &&
+        state.visible.has(m.p1) && state.visible.has(m.p2));
+      const msHtml = ms.length ? `<div class="mtitle">Матчи тура</div>` + ms.map(m =>
+        `<div class="mrow"><span>${{esc(m.p1)}} — ${{esc(m.p2)}}</span>` +
+        `<span class="sc">${{m.g1}}:${{m.g2}}</span></div>`).join('') : '';
       tip.innerHTML = `<div class="tt">После тура ${{G.tours[i]}}</div>` + items.map(it =>
         `<div class="row"><span class="nm"><span style="display:inline-block;width:9px;height:9px;border-radius:2px;` +
         `background:${{COLOR[it.nm]}};margin-right:6px"></span>${{esc(it.nm)}}</span>` +
-        `<b>${{it.p}} место · ${{fmt(it.pts)}} очк.</b></div>`).join('');
+        `<b>${{it.p}} место · ${{fmt(it.pts)}} очк.</b></div>`).join('') + msHtml;
       tip.classList.add('show');
       const boxRect = box.getBoundingClientRect();
       let left = ev.clientX - boxRect.left + box.scrollLeft + 14;
