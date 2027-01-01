@@ -3,16 +3,18 @@
 """
 progress_dashboard.py — «Прогресс игроков» по турнирам в Самаре (2026).
 
-Берёт все матчи этапов Scorpion, считает:
-  • Elo-рейтинг по всем играм (единая шкала, хронологически);
-  • прогресс по турнирам: Δ рейтинга, смена дивизиона, место/процентиль, очки;
-  • игру: голы за/против, разницу, долю упорных/«на ноль»/крупных, стабильность;
-  • плей-офф: серии, финалы, титулы;
-  • динамику внутри турнира (гонка по турам: средняя позиция, 2-я половина);
-  • силу соперников, ожидаемые очки и перебор/недобор.
+Берёт все матчи этапов Scorpion и считает по каждому турниру:
+  • среднее число побед (все матчи турнира) и среднюю разницу шайб за матч;
+  • число побед с разницей +5, % побед, забитые/пропущенные за матч;
+  • место/процентиль, очки за игру, плей-офф (серии, титулы);
+  • игру: упорные матчи, «на ноль», крупные победы, стабильность;
+  • динамику внутри турнира (гонка по турам: средняя позиция, вторая половина);
+  • медианы (за матч и по турнирам) — как устойчивая альтернатива средним.
 
+Страница: таблица «игрок × турнир» по выбранной метрике (сортировка по
+прогрессу), профиль игрока с графиками, агрегаты в свёрнутом блоке.
 Чайный Кубок (8385) не учитывается; 3 этап Куйбышева — без дублей первого
-круга лиг (перенесённые результаты не считаются дважды).
+круга лиг.
 
 Запуск: python3 scripts/progress_dashboard.py
 """
@@ -255,6 +257,12 @@ def collect():
 
 
 def compute(events, players):
+    match_vals = {p: [] for p in players}
+    for ev in events:
+        for gm in ev["games"]:
+            match_vals.setdefault(gm["p1"], []).append((gm["g1"], gm["g2"]))
+            match_vals.setdefault(gm["p2"], []).append((gm["g2"], gm["g1"]))
+
     # ---- Elo по всем играм ----
     rating = {}
     for ev in events:
@@ -280,7 +288,7 @@ def compute(events, players):
             q = ev["qual"].get(p)
             po = ev["playoff"].get(p, {})
             row = {
-                "date": ev["date"], "event": ev["cfg"]["title"], "short": ev["cfg"]["short"],
+                "date": ev["date"], "eid": ev["cfg"]["id"], "event": ev["cfg"]["title"], "short": ev["cfg"]["short"],
                 "division": d["division"], "tier": d["tier"], "place": d["place"], "n": d["n"],
                 "g": d["g"], "w": d["w"], "d": d["d"], "l": d["l"],
                 "gf": d["gf"], "ga": d["ga"], "pts": d["pts"],
@@ -317,6 +325,24 @@ def compute(events, players):
             row["pap"] = round(sum(b for _, b, _ in ms) / n, 2) if n else 0
             row["diff_pg"] = round(sum(a - b for a, b, _ in ms) / n, 2) if n else 0
             row["ppg"] = round(d["pts"] / d["g"], 2) if d["g"] else 0
+            all_gs = []
+            for gm in ev["games"]:
+                if gm["p1"] == p:
+                    all_gs.append((gm["g1"], gm["g2"]))
+                elif gm["p2"] == p:
+                    all_gs.append((gm["g2"], gm["g1"]))
+            row["games_all"] = len(all_gs)
+            row["wins_all"] = sum(1 for a, b in all_gs if a > b)
+            row["diff_all"] = sum(a - b for a, b in all_gs)
+            row["diff_pg_all"] = round(row["diff_all"] / len(all_gs), 2) if all_gs else 0
+            row["wins5"] = sum(1 for a, b in all_gs if a - b >= 5)
+            row["gf_pg"] = round(sum(a for a, b in all_gs) / len(all_gs), 2) if all_gs else 0
+            row["ga_pg"] = round(sum(b for a, b in all_gs) / len(all_gs), 2) if all_gs else 0
+            row["win_pct"] = round(100 * row["wins_all"] / len(all_gs), 1) if all_gs else 0
+            all_m = [abs(a - b) for a, b in all_gs]
+            row["one_pct_all"] = round(100 * sum(1 for x in all_m if x == 1) / len(all_gs), 1) if all_gs else 0
+            m_avg = sum(all_m) / len(all_m) if all_m else 0
+            row["sigma_all"] = round(math.sqrt(sum((x - m_avg) ** 2 for x in all_m) / len(all_m)), 2) if all_m else 0
             # ожидание/сила соперников/качество побед (только матчи дивизиона)
             exp = 0.0
             sos = []
@@ -352,6 +378,19 @@ def compute(events, players):
         titles = sum(1 for r in rows if r["po"]["title"])
         games = sum(r["g"] for r in rows)
         pgames = sum(r["po"]["games"] for r in rows)
+        n_ev = len(rows)
+        wins_total = sum(r["wins_all"] for r in rows)
+        games_all_sum = sum(r["games_all"] for r in rows)
+        diff_total = sum(r["diff_all"] for r in rows)
+        new_fields = {
+            "avg_wins": round(wins_total / n_ev, 2),
+            "avg_diff": round(diff_total / games_all_sum, 2) if games_all_sum else 0,
+            "wins_first": first["wins_all"], "wins_last": last["wins_all"],
+            "diff_first": first["diff_pg_all"], "diff_last": last["diff_pg_all"],
+            "delta_wins": last["wins_all"] - first["wins_all"],
+            "delta_diff": round(last["diff_pg_all"] - first["diff_pg_all"], 2),
+            "wins_total": wins_total, "diff_total": diff_total,
+        }
         summary[p] = {
             "events": len(rows), "games": games + pgames,
             "elo0": round(e0, 0), "elo1": round(e1, 0), "delta": round(e1 - e0, 1),
@@ -362,12 +401,25 @@ def compute(events, players):
             "sw": sw, "sl": sl, "titles": titles,
             "first": first["date"], "last": last["date"],
         }
+        summary[p].update(new_fields)
+        mv = match_vals.get(p, [])
+        if mv:
+            gf_m = sorted(a for a, b in mv)
+            ga_m = sorted(b for a, b in mv)
+            df_m = sorted(a - b for a, b in mv)
+            mid = lambda arr: (arr[len(arr) // 2] if len(arr) % 2 else (arr[len(arr) // 2 - 1] + arr[len(arr) // 2]) / 2)
+            summary[p]["med_gf"] = round(mid(gf_m), 2)
+            summary[p]["med_ga"] = round(mid(ga_m), 2)
+            summary[p]["med_diff"] = round(mid(df_m), 2)
+            w_list = sorted(r["wins_all"] for r in rows)
+            summary[p]["med_wins"] = round(mid(w_list), 2)
     return prof, summary
 
 
 def build_html(events, players, prof, summary, updated):
     profile_data = {p: prof[p] for p in sorted(prof)}
-    payload = json.dumps({"players": profile_data, "summary": summary},
+    events_meta = [{"id": ev["cfg"]["id"], "date": ev["date"], "short": ev["cfg"]["short"]} for ev in events]
+    payload = json.dumps({"players": profile_data, "summary": summary, "events": events_meta},
                          ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
 
     # ---- таблица «Рейтинг прогресса» ----
@@ -431,6 +483,145 @@ def build_html(events, players, prof, summary, updated):
     all_sorted = sorted(summary, key=lambda p: (-summary[p]["delta"], -summary[p]["events"]))
     options = "".join(f'<option value="{esc(p)}">{esc(p)}</option>' for p in all_sorted)
 
+    JS_CODE = r'''
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const fmt = (v, d=2) => (v === null || v === undefined) ? '—' : Number(v).toFixed(d);
+const sgn = (v, d=2) => (v === null || v === undefined) ? '—' : (v >= 0 ? '+' : '') + Number(v).toFixed(d);
+const sgn0 = v => (v === null || v === undefined) ? '—' : (v >= 0 ? '+' : '') + Number(v).toFixed(0);
+const dcls = v => v > 0 ? 'pos' : v < 0 ? 'neg' : 'muted';
+const TIER = {"2":"Высший","1":"Первый","1.5":"Общий"};
+const SHORT = {'Самара 25/26 · 3 этап':'С25/26-3','Самара 25/26 · 4 этап':'С25/26-4','Самара 25/26 · 5 этап':'С25/26-5',
+  'Volga Challenge Cup':'Volga','Самара 26/27 · 1 этап':'С26/27-1','Самара 26/27 · 2 этап':'С26/27-2',
+  'Кубок Самарской федерации':'Кубок','Куйбышева 26/27 · 3 этап':'Куйб. 3 этап'};
+const DIVSHORT = {'Высшая лига':'Высшая','Первая лига':'Первая'};
+
+const METRICS = {
+  wins:   {get: r => r.wins_all,    fmt: v => fmt(v, 0), better: 1},
+  wins5:  {get: r => r.wins5,       fmt: v => fmt(v, 0), better: 1},
+  winpct: {get: r => r.win_pct,     fmt: v => fmt(v, 1) + '%', better: 1},
+  gf:     {get: r => r.gf_pg,       fmt: v => fmt(v, 2), better: 1},
+  ga:     {get: r => r.ga_pg,       fmt: v => fmt(v, 2), better: -1},
+  diff:   {get: r => r.diff_pg_all, fmt: v => sgn(v, 2), better: 1},
+  ppg:    {get: r => r.ppg,         fmt: v => fmt(v, 2), better: 1},
+};
+
+function renderMatrix() {
+  const key = $('metricSel').value;
+  const M = METRICS[key];
+  const evs = DATA.events;
+  const players = Object.keys(DATA.players).filter(p => DATA.players[p].length >= 2);
+  const rows = players.map(p => {
+    const by = {};
+    DATA.players[p].forEach(r => by[r.eid] = r);
+    const vals = evs.map(e => by[e.id] ? M.get(by[e.id]) : null);
+    const present = vals.filter(v => v !== null);
+    const avg = present.length ? present.reduce((a, b) => a + b, 0) / present.length : null;
+    const delta = present.length >= 2 ? present[present.length - 1] - present[0] : null;
+    return {p, vals, avg, delta, present};
+  });
+  const allv = rows.flatMap(r => r.present);
+  const mn = Math.min(...allv), mx = Math.max(...allv);
+  rows.sort((a, b) => {
+    if (a.delta === null && b.delta === null) return a.p.localeCompare(b.p, 'ru');
+    if (a.delta === null) return 1;
+    if (b.delta === null) return -1;
+    const pa = a.delta * M.better, pb = b.delta * M.better;
+    if (pa !== pb) return pb - pa;
+    return a.p.localeCompare(b.p, 'ru');
+  });
+  const body = rows.map((r, idx) => {
+    const cells = r.vals.map((v, i) => {
+      if (v === null) return '<td class="muted">—</td>';
+      let alpha = mx > mn ? (v - mn) / (mx - mn) : 0.5;
+      if (M.better === -1) alpha = 1 - alpha;
+      const bg = `rgba(63,185,80,${(0.05 + alpha * 0.28).toFixed(2)})`;
+      return `<td class="cell-val" style="background:${bg}" title="${esc(evs[i].date)} · ${esc(evs[i].short)}">${M.fmt(v)}</td>`;
+    }).join('');
+    const dcls = r.delta === null ? 'muted' : (r.delta * M.better > 0 ? 'pos' : r.delta * M.better < 0 ? 'neg' : 'muted');
+    let dtxt = '—';
+    if (r.delta !== null) {
+      if (key === 'wins' || key === 'wins5') dtxt = sgn0(r.delta);
+      else if (key === 'winpct') dtxt = sgn(r.delta, 1) + '%';
+      else dtxt = sgn(r.delta, 2);
+    }
+    return `<tr><td>${idx + 1}</td><td class="l name">${esc(r.p)}</td>${cells}` +
+      `<td class="num"><b>${r.avg === null ? '—' : M.fmt(r.avg)}</b></td>` +
+      `<td class="num ${dcls}">${dtxt}</td></tr>`;
+  }).join('');
+  $('matrixWrap').innerHTML = '<table><thead><tr><th>#</th><th class="l">Игрок</th>' +
+    evs.map(e => `<th title="${esc(e.date)}">${esc(SHORT[e.short] || e.short)}</th>`).join('') +
+    '<th title="Среднее по сыгранным турнирам">Среднее</th><th title="Последний турнир минус первый">Δ</th></tr></thead>' +
+    `<tbody>${body}</tbody></table>`;
+}
+
+function renderProfile() {
+  const name = $('playerSel').value;
+  const rows = DATA.players[name] || [];
+  const body = rows.map(r => {
+    const po = r.po && (r.po.sw || r.po.sl) ? `${r.po.sw}–${r.po.sl}${r.po.title ? ' 🏆' : ''}` : (r.po && r.po.title ? '🏆' : '—');
+    const cls = r.diff_all > 0 ? 'pos' : r.diff_all < 0 ? 'neg' : 'muted';
+    return `<tr><td>${esc(r.date)}</td><td class="l">${esc(SHORT[r.short] || r.short)}</td>` +
+      `<td class="l">${esc(DIVSHORT[r.division] || r.division)}${r.qual ? ` <span class="muted">(квал ${r.qual.place})</span>` : ''}</td>` +
+      `<td>${r.place} из ${r.n}</td><td>${r.g}</td><td>${r.w}–${r.d}–${r.l}</td><td><b>${r.pts}</b></td>` +
+      `<td>${r.wins_all}</td><td class="${cls}">${r.diff_all >= 0 ? '+' : ''}${r.diff_all}</td>` +
+      `<td class="num ${cls}">${sgn(r.diff_pg_all, 2)}</td><td>${po}</td></tr>`;
+  }).join('');
+  const S = DATA.summary[name] || {};
+  $('medians').innerHTML = (S.med_gf !== undefined) ? [
+    `Медиана за матч: забитые <b>${fmt(S.med_gf, 2)}</b>`,
+    `пропущенные <b>${fmt(S.med_ga, 2)}</b>`,
+    `разница <b>${sgn(S.med_diff, 2)}</b>`,
+    `медиана побед за турнир: <b>${fmt(S.med_wins, 2)}</b>`,
+    `среднее побед: <b>${fmt(S.avg_wins, 2)}</b> · средняя разница/матч: <b>${sgn(S.avg_diff, 2)}</b>`
+  ].map(t => `<span class="chip">${t}</span>`).join('') : '';
+  $('profile').innerHTML = '<table class="small"><thead><tr><th class="l">Дата</th><th class="l">Турнир</th><th class="l">Дивизион</th>' +
+    '<th>Место</th><th>И</th><th>В–Н–П</th><th>Очки</th><th title="Победы во всех матчах турнира">Победы</th>' +
+    '<th title="Разница забитых и пропущенных во всех матчах турнира">Разница</th><th title="Разница шайб в среднем за матч">Разница/матч</th>' +
+    '<th>Плей-офф</th></tr></thead>' + `<tbody>${body}</tbody></table>`;
+  drawBars('chartWins', rows, r => r.wins_all, 'wins');
+  drawBars('chartDiff', rows, r => r.diff_pg_all, 'diff');
+}
+
+function drawBars(id, rows, getter, mode) {
+  const svg = $(id);
+  const W = 1000, H = 210, L = 44, R = 16, T = 22, B = 34;
+  const n = rows.length;
+  if (!n) { svg.innerHTML = ''; return; }
+  const vals = rows.map(getter);
+  let lo, hi;
+  if (mode === 'wins') { lo = 0; hi = Math.max(1, ...vals); }
+  else { const mx = Math.max(0, ...vals), mn = Math.min(0, ...vals); const pad = Math.max(0.5, (mx - mn) * 0.15); lo = mn - pad; hi = mx + pad; }
+  const x = i => L + (i + 0.5) * (W - L - R) / n;
+  const y = v => T + (hi - v) * (H - T - B) / (hi - lo);
+  const bw = Math.min(46, (W - L - R) / n * 0.55);
+  let out = '';
+  for (let k = 0; k <= 3; k++) {
+    const v = lo + (hi - lo) * k / 3;
+    out += `<line x1="${L}" y1="${y(v)}" x2="${W-R}" y2="${y(v)}" stroke="#151b22"/>`;
+    out += `<text x="${L-8}" y="${y(v)+4}" fill="#7f8ea3" font-size="10" text-anchor="end">${mode === 'wins' ? Math.round(v) : v.toFixed(1)}</text>`;
+  }
+  out += `<line x1="${L}" y1="${y(0)}" x2="${W-R}" y2="${y(0)}" stroke="#2a3442"/>`;
+  rows.forEach((r, i) => {
+    const v = getter(r);
+    const x1 = x(i) - bw/2, x2 = x(i) + bw/2;
+    const y0 = y(0), y1 = y(v);
+    const top = Math.min(y0, y1), h = Math.abs(y1 - y0);
+    const color = mode === 'wins' ? '#58a6ff' : (v >= 0 ? '#3fb950' : '#f85149');
+    out += `<rect x="${x1}" y="${top}" width="${bw}" height="${Math.max(1, h)}" fill="${color}" rx="3"/>`;
+    const label = mode === 'wins' ? String(v) : (v >= 0 ? '+' : '') + v.toFixed(2);
+    out += `<text x="${x(i)}" y="${v >= 0 ? top - 5 : top + h + 12}" fill="#c5d2e2" font-size="10.5" text-anchor="middle">${label}</text>`;
+    out += `<text x="${x(i)}" y="${H-8}" fill="#7f8ea3" font-size="10" text-anchor="middle">${esc(SHORT[r.short] || r.short)}</text>`;
+  });
+  svg.innerHTML = out;
+}
+
+$('playerSel').addEventListener('change', renderProfile);
+$('metricSel') && $('metricSel').addEventListener('change', renderMatrix);
+renderMatrix();
+renderProfile();
+'''
+
     total_games = sum(len(ev["games"]) for ev in events)
     return f"""<!DOCTYPE html>
 <html lang="ru">
@@ -465,6 +656,12 @@ def build_html(events, players, prof, summary, updated):
   table.small{{font-size:12px}} table.small th,table.small td{{padding:5px 6px}}
   select{{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:7px 10px;font:inherit;font-size:13px}}
   .chart-wrap{{position:relative;margin-top:10px;background:#0f141b;border:1px solid var(--line);border-radius:12px;padding:8px}}
+  .chart-cap{{color:var(--muted);font-size:12px;padding:2px 4px 4px}}
+  details.panel>summary{{cursor:pointer;color:var(--muted);font-size:13px;list-style:none}}
+  details.panel>summary::-webkit-details-marker{{display:none}}
+  details.panel>summary:hover{{color:var(--text)}}
+  details.panel[open]>summary{{margin-bottom:10px;color:var(--text)}}
+  .cell-val{{font-variant-numeric:tabular-nums}}
   .chart-wrap svg{{width:100%;height:auto;display:block}}
   .notes{{margin:0;padding-left:18px;color:#b7c5d8;font-size:13px;line-height:1.65}} .notes li{{margin:3px 0}}
   .note{{color:var(--muted);font-size:12px;line-height:1.5;margin-top:8px}}
@@ -480,7 +677,7 @@ def build_html(events, players, prof, summary, updated):
     <a class="back" href="index.html">← Все турниры</a>
     <div class="kicker">Турниры в Самаре · 2026</div>
     <h1>Прогресс игроков</h1>
-    <div class="lead">Как менялись результаты и рейтинг игроков от этапа к этапу: Elo по всем матчам, смена дивизиона,
+    <div class="lead">Как менялись результаты игроков от этапа к этапу: средние победы и разница шайб, смена дивизиона,
       места, очки, игра в обороне и атаке, плей-офф и динамика внутри турниров. Чайный Кубок не учитывается.</div>
     <div class="meta">
       <span>турниров: {len(events)}</span><span>игроков: {len({p for ev in events for p in ev["players"]})}</span>
@@ -490,27 +687,32 @@ def build_html(events, players, prof, summary, updated):
   </header>
   <main>
     <section class="panel">
-      <div class="panel-head"><h2>Рейтинг прогресса <span class="hint">кто прибавил в рейтинге (Elo) от первого турнира к последнему</span></h2></div>
-      <div class="table-scroll"><table>
-        <thead><tr><th>#</th><th class="l">Игрок</th><th title="Число турниров">Турн.</th><th title="Все матчи: круги + плей-офф">Матчей</th>
-          <th>Рейтинг: старт → финиш</th><th title="Изменение Elo-рейтинга">Δ рейтинга</th>
-          <th>Дивизион: первый → последний</th><th title="Изменение процентиля места внутри дивизиона">Δ места</th>
-          <th title="Изменение очков за игру (круги)">Δ очков/игру</th><th title="Серии плей-офф: победы–поражения">Плей-офф</th><th title="Победы в финалах главных сеток">Титулы</th></tr></thead>
-        <tbody>{progress_rows}</tbody>
-      </table></div>
-      <div class="note">Учитываются игроки, сыгравшие минимум 2 турнира. Δ рейтинга — главный показатель: Elo учитывает силу соперников и считается по всем матчам (круги + плей-офф). «Δ места» — улучшение процентиля внутри своего дивизиона (п.п. = процентные пункты). «Δ очков/игру» — по матчам кругов/квалификации (без плей-офф).</div>
+      <div class="panel-head"><h2>Прогресс по этапам <span class="hint">значение метрики на каждом турнире; Δ = последний турнир − первый</span></h2>
+        <select id="metricSel">
+          <option value="wins">Победы за турнир</option>
+          <option value="wins5">Победы с разницей +5</option>
+          <option value="winpct">% побед</option>
+          <option value="gf">Забитые за матч</option>
+          <option value="ga">Пропущенные за матч</option>
+          <option value="diff">Разница шайб за матч</option>
+          <option value="ppg">Очки за игру (круги)</option>
+        </select></div>
+      <div class="table-scroll" id="matrixWrap"></div>
+      <div class="note">Строки — игроки (минимум 2 турнира), столбцы — турниры по датам. В клетках — значение метрики на этом турнире (победы и шайбы — по всем матчам турнира: круги + плей-офф; очки — по кругам). «Среднее» — среднее по сыгранным турнирам, «Δ» — последний минус первый. Сортировка — по Δ (прогрессу); для «Пропущенных» меньше — лучше. Цвет клетки: чем насыщеннее зелёный — тем лучше значение метрики (для «Пропущенных» — чем меньше, тем зеленее).</div>
     </section>
 
     <section class="panel">
       <div class="panel-head"><h2>Профиль игрока <span class="hint">по турнирам</span></h2>
         <select id="playerSel">{options}</select></div>
       <div class="table-scroll"><div id="profile"></div></div>
-      <div class="chart-wrap"><svg id="chart" viewBox="0 0 1000 260"></svg></div>
-      <div class="note">Рейтинг — Elo после турнира (до первого турнира — 1500). «Ожид.» — очки, которые модель ожидала по рейтингам до турнира; «Δ» = факт минус ожидание. «Сила соперников» — средний рейтинг соперников до турнира. «Динамика» — насколько лучше вторая половина турнира по средней позиции в гонке по турам (плюс — лучше).</div>
+      <div class="chips" id="medians"></div>
+      <div class="chart-wrap"><div class="chart-cap">Победы за турнир</div><svg id="chartWins" viewBox="0 0 1000 210"></svg></div>
+      <div class="chart-wrap"><div class="chart-cap">Разница шайб за матч (забитые − пропущенные)</div><svg id="chartDiff" viewBox="0 0 1000 210"></svg></div>
+      <div class="note">«И», «В–Н–П», «Очки» — по матчам кругов/квалификации. «Победы», «Разница», «Разница/матч» — по всем матчам турнира (круги + плей-офф). «Разница» — сумма (забитые − пропущенные) за турнир. В плашках — медианы: медиана за матч (забитые / пропущенные / разница) и медиана числа побед за турнир — устойчивы к выбросам вроде 10:0.</div>
     </section>
 
-    <section class="panel">
-      <div class="panel-head"><h2>Игровые показатели <span class="hint">за все турниры</span></h2></div>
+    <details class="panel">
+      <summary>Игровые показатели за все турниры (агрегаты) — показать</summary>
       <div class="table-scroll"><table>
         <thead><tr><th class="l">Игрок</th><th>Матчей</th><th title="Доля побед">В, %</th><th>Очки/игру</th>
           <th>Шайбы за : про</th><th>Разница/игру</th><th title="Доля матчей с разницей в 1 гол">1 гол</th>
@@ -520,16 +722,21 @@ def build_html(events, players, prof, summary, updated):
         <tbody>{ig_table}</tbody>
       </table></div>
       <div class="note">Только матчи кругов/квалификации (без плей-офф). «Стабильность» — меньше σ, стабильнее результаты по разнице. «Ср. позиция» и «Динамика» — по гонке по турам (для турниров с турами).</div>
-    </section>
+    </details>
 
     <section class="panel">
       <div class="panel-head"><h2>Как считалось</h2></div>
       <ul class="notes">
-        <li><b>Elo</b> — по каждому матчу хронологически: старт 1500, K=20, победа/ничья/поражение; учитываются все игры кругов и плей-офф. Δ рейтинга = рейтинг после последнего турнира минус рейтинг до первого.</li>
+        <li><b>Среднее количество побед</b> — все матчи турнира (круги/квалификация + плей-офф): число побед; среднее = сумма побед / число турниров. Прогресс — победы в последнем турнире минус победы в первом.</li>
+        <li><b>Средняя разница шайб</b> — (забитые − пропущенные) в среднем за матч по всем матчам турнира. Прогресс — средняя разница в последнем турнире минус в первом.</li>
         <li><b>Турниры:</b> 3–5 этапы Чемпионата Самары 25/26, Volga Challenge Cup’26, 1–2 этапы Чемпионата Самары 26/27, Кубок Самарской федерации НХ, 3 этап Чемпионата Куйбышева 26/27. Чайный Кубок не учитывается.</li>
-        <li><b>Перенос результатов:</b> в лигах 3 этапа Куйбышева первый круг — это матчи квалификации; в Elo и статистике они не считаются дважды (учитывается только второй круг).</li>
+        <li><b>Перенос результатов:</b> в лигах 3 этапа Куйбышева первый круг — это матчи квалификации; в статистике они не считаются дважды (учитывается только второй круг).</li>
         <li><b>Дивизионы:</b> «Высший» = Высшая лига / Про; «Первый» = Первая лига / Старт; «Общий» = Круг (5 этап Самары 25/26).</li>
         <li><b>Плей-офф:</b> серии (победы–поражения) и титулы (победа в финале главной сетки турнира).</li>
+        <li><b>Прогресс по этапам</b> — таблица «игрок × турнир» по выбранной метрике: победы за турнир, победы с разницей +5, % побед, забитые/пропущенные/разница за матч, очки за игру. Δ = последний турнир минус первый; сортировка по прогрессу.</li>
+        <li><b>Победы с разницей +5</b> — количество матчей, выигранных с разницей 5 и более шайб.</li>
+        <li><b>Медианы</b> (в профиле): медиана забитых, пропущенных и разницы за матч, медиана числа побед за турнир — устойчивы к редким выбросам вроде 10:0.</li>
+        <li><b>Дополнительно:</b> место и процентиль, очки за игру, доля побед, шайбы за/про, доля упорных матчей, «на ноль», крупных побед, стабильность, средняя позиция и динамика в гонке по турам (агрегаты — в свёрнутом блоке).</li>
       </ul>
     </section>
   </main>
@@ -537,74 +744,7 @@ def build_html(events, players, prof, summary, updated):
 </div>
 <script>
 const DATA = {payload};
-const $ = id => document.getElementById(id);
-const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-const fmt = (v, d=1) => (v === null || v === undefined) ? '—' : Number(v).toFixed(d);
-const TIER = {{"2":"Высший","1":"Первый","1.5":"Общий"}};
-const SHORT = {{'Самара 25/26 · 3 этап':'С25/26-3','Самара 25/26 · 4 этап':'С25/26-4','Самара 25/26 · 5 этап':'С25/26-5',
-  'Volga Challenge Cup':'Volga','Самара 26/27 · 1 этап':'С26/27-1','Самара 26/27 · 2 этап':'С26/27-2',
-  'Кубок Самарской федерации':'Кубок','Куйбышева 26/27 · 3 этап':'Куйб. 3 этап'}};
-const DIVSHORT = {{'Высшая лига':'Высшая','Первая лига':'Первая'}};
-
-function renderProfile() {{
-  const name = $('playerSel').value;
-  const rows = DATA.players[name] || [];
-  const body = rows.map(r => {{
-    const div = r.division + (r.qual ? ` <span class="muted">(квал: ${{r.qual.place}} место, ${{esc(r.qual.group)}})</span>` : '');
-    const po = r.po && (r.po.sw || r.po.sl) ? `${{r.po.sw}}–${{r.po.sl}}${{r.po.title ? ' 🏆' : ''}}` : (r.po && r.po.title ? '🏆' : '—');
-    const dcls = r.elo_post - r.elo_pre > 0 ? 'pos' : r.elo_post - r.elo_pre < 0 ? 'neg' : 'muted';
-    return `<tr><td>${{esc(r.date)}}</td><td class="l">${{esc(SHORT[r.short] || r.short)}}</td><td class="l">${{esc(DIVSHORT[r.division] || r.division)}}${{r.qual ? ` <span class="muted">(квал ${{r.qual.place}})</span>` : ''}}</td>` +
-      `<td>${{r.place}} из ${{r.n}}</td><td>${{r.g}}</td><td>${{r.w}}–${{r.d}}–${{r.l}}</td>` +
-      `<td><b>${{r.pts}}</b></td>` +
-      `<td class="num">${{fmt(r.elo_pre,0)}} → ${{fmt(r.elo_post,0)}}</td>` +
-      `<td class="num ${{dcls}}">${{r.elo_post - r.elo_pre >= 0 ? '+' : ''}}${{fmt(r.elo_post - r.elo_pre,1)}}</td>` +
-      `<td class="num">${{r.pts_delta >= 0 ? '+' : ''}}${{fmt(r.pts_delta,1)}}</td>` +
-      `<td>${{fmt(r.sos,0)}}</td><td>${{r.qw}} / ${{r.wins}}</td><td>${{r.badl}}</td>` +
-      `<td>${{po}}</td></tr>`;
-  }}).join('');
-  $('profile').innerHTML = `<table class="small"><thead><tr><th class="l">Дата</th><th class="l">Турнир</th><th class="l">Дивизион</th>` +
-    `<th>Место</th><th>И</th><th>В–Н–П</th><th>Очки</th>` +
-    `<th>Рейтинг до → после</th><th>Δ рейтинга</th><th title="Факт минус ожидание">Δ ожид.</th><th title="Средний рейтинг соперников">Сила соп.</th><th title="Победы над игроками с более высоким рейтингом">Поб. сильнее</th><th title="Поражения от игроков с более низким рейтингом">Пораж. слабее</th>` +
-    `<th>Плей-офф</th></tr></thead><tbody>${{body}}</tbody></table>`;
-  drawChart(rows);
-}}
-
-function drawChart(rows) {{
-  const svg = $('chart'); const W = 1000, H = 260, L = 52, R = 20, T = 18, B = 34;
-  const data = rows.filter(r => r.elo_post !== undefined);
-  if (data.length < 2) {{ svg.innerHTML = '<text x="20" y="30" fill="#8d9bad" font-size="13">Мало данных для графика</text>'; return; }}
-  const vals = data.flatMap(r => [r.elo_pre, r.elo_post]);
-  let lo = Math.floor(Math.min(...vals) / 25) * 25 - 25, hi = Math.ceil(Math.max(...vals) / 25) * 25 + 25;
-  const x = i => L + i * (W - L - R) / (data.length - 1);
-  const y = v => T + (hi - v) * (H - T - B) / (hi - lo);
-  let out = '';
-  for (let v = lo; v <= hi; v += 25) {{
-    out += `<line x1="${{L}}" y1="${{y(v)}}" x2="${{W-R}}" y2="${{y(v)}}" stroke="#1c232d"/>`;
-    out += `<text x="${{L-8}}" y="${{y(v)+4}}" fill="#7f8ea3" font-size="11" text-anchor="end">${{v}}</text>`;
-  }}
-  const series = [];
-  data.forEach((r, i) => {{
-    if (i > 0 && data[i-1].elo_post !== undefined) {{
-      series.push([x(i-1), y(data[i-1].elo_post), x(i), y(r.elo_pre)]);
-    }}
-    series.push([x(i), y(r.elo_pre), x(i), y(r.elo_post)]);
-  }});
-  // линия по турнирам: старт→финиш каждого + соединение
-  let prev = null;
-  data.forEach((r, i) => {{
-    if (prev !== null) out += `<line x1="${{prev.x}}" y1="${{prev.y}}" x2="${{x(i)}}" y2="${{y(r.elo_pre)}}" stroke="#58a6ff" stroke-width="1.5" stroke-dasharray="3 4" opacity=".6"/>`;
-    out += `<line x1="${{x(i)}}" y1="${{y(r.elo_pre)}}" x2="${{x(i)}}" y2="${{y(r.elo_post)}}" stroke="#58a6ff" stroke-width="2"/>`;
-    out += `<circle cx="${{x(i)}}" cy="${{y(r.elo_post)}}" r="4" fill="#58a6ff"/>`;
-    out += `<circle cx="${{x(i)}}" cy="${{y(r.elo_pre)}}" r="2.2" fill="#2a3442"/>`;
-    const label = SHORT[r.short] || r.short || r.event;
-    out += `<text x="${{x(i)}}" y="${{H-12}}" fill="#7f8ea3" font-size="10.5" text-anchor="middle">${{esc(label)}}</text>`;
-    prev = {{x: x(i), y: y(r.elo_post)}};
-  }});
-  svg.innerHTML = out;
-}}
-
-$('playerSel').addEventListener('change', renderProfile);
-renderProfile();
+{JS_CODE}
 </script>
 </body>
 </html>

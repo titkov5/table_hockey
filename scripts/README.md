@@ -31,7 +31,7 @@ git add -A && git commit -m "Обновить данные" && git push
 | `leagues_summary.py` | Сводная страница по всем этапам: результативность, разницы, распределения, лидеры. Читает уже сгенерированные страницы | `python3 scripts/leagues_summary.py` |
 | `stage3_playoff.py` | Плей-офф этапов: сетки, серии и счета со страниц Scorpion (параметры `--stages`, `--back-href` и др.) | `python3 scripts/stage3_playoff.py` |
 | `race_dashboard.py` | Отдельный дашборд «Гонка по турам»: места и очки после каждого тура по группам | `python3 scripts/race_dashboard.py --stage 24610 -o stage-24610-race.html` |
-| `progress_dashboard.py` | «Прогресс игроков»: Elo по всем матчам, дивизионы, места, игра, плей-офф, динамика (турниры в Самаре, 2026) | `python3 scripts/progress_dashboard.py` |
+| `progress_dashboard.py` | «Прогресс игроков»: победы и разница шайб по этапам, дивизионы, места, игра, плей-офф, динамика (турниры в Самаре, 2026) | `python3 scripts/progress_dashboard.py` |
 | `alt_schedule.py` | Альтернативное расписание столов: пары из Scorpion сохраняются, номера столов перераспределяются оптимизацией (+1, отдых на торце, баланс по столам/сторонам) | `python3 scripts/alt_schedule.py <URL> -o alt-schedule.html` |
 
 Общие флаги: `-o файл.html`, `--no-open`, `--from-file страница.html`
