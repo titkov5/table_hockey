@@ -168,6 +168,9 @@ for tid in 7879 8169 8273 8327; do
   done
 done
 
+echo "→ прогресс игроков…"
+python3 scripts/progress_dashboard.py --no-open
+
 echo "→ сводка по лигам…"
 python3 scripts/leagues_summary.py --no-open
 

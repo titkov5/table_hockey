@@ -53,6 +53,12 @@
     h1{font-size:25px}
     .d{padding:18px 16px 16px}
   }
+  .plink{display:flex;align-items:center;gap:12px;margin-top:16px;padding:14px 16px;background:var(--panel);border:1px solid var(--line);border-radius:14px;transition:border-color .15s,transform .15s}
+  .plink:hover{border-color:rgba(88,166,255,.45);transform:translateY(-2px);text-decoration:none}
+  .plink .pico{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:19px;background:rgba(88,166,255,.12);border:1px solid rgba(88,166,255,.25);flex:0 0 auto}
+  .plink b{display:block;font-size:16px;color:var(--text)}
+  .plink .psub{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+  .plink .pgo{margin-left:auto;color:var(--accent);font-size:13px;font-weight:600;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -209,6 +215,12 @@
         <div class="go">Открыть этап <span>→</span></div>
       </a>
     </div>
+
+    <a class="plink" href="progress.html">
+      <span class="pico">📈</span>
+      <span><b>Прогресс игроков</b><span class="psub">Кто вырос за 2026 год: Elo-рейтинг, дивизионы, места, плей-офф</span></span>
+      <span class="pgo">Открыть →</span>
+    </a>
   </main>
 
 </div>
