@@ -105,6 +105,23 @@ for f in tournament-7805-start.html tournament-7805-pro.html; do
   sed -i '' 's|href="kubok.html"|href="tournament-7805.html"|g; s|← Все страницы|← Турнир|g' "$f"
 done
 
+echo "→ 5 этап Чемпионата Самары 25/26: круг…"
+python3 scripts/qualification_analytics.py --stage 23185 \
+  --title "5 этап Чемпионата Самары 25/26 — Круг" \
+  --no-split --no-bt --no-board --no-compare --tables --summary-bottom --swap-map-tour \
+  --leagues 23185 --no-open -o tournament-7915-round.html
+
+echo "→ 5 этап Чемпионата Самары 25/26: плей-офф…"
+python3 scripts/stage3_playoff.py \
+  --stages "23188=Верхний плей-офф,23189=Нижний плей-офф,23194=Финал нижнего плей-офф" \
+  --title "5 этап Чемпионата Самары 25/26 — плей-офф" --heading "Плей-офф" \
+  --kicker "Чемпионат Самары 25/26 · 5 этап" \
+  --lead "Три сетки: Верхний плей-офф, Нижний плей-офф и отдельный Финал нижнего плей-офф. Полуфиналы, матчи за 3-е место и финалы — с сериями и итоговыми счетами." \
+  --back-href "tournament-7915.html" --back-text "← Турнир" \
+  -o tournament-7915-playoff.html --no-open
+
+sed -i '' 's|href="kubok.html"|href="tournament-7915.html"|g; s|← Все страницы|← Турнир|g' tournament-7915-round.html
+
 echo "→ сводка по лигам…"
 python3 scripts/leagues_summary.py --no-open
 
