@@ -81,6 +81,30 @@ for f in etap3-qual-table.html etap3-qual-analytics.html etap3-vyshaya.html etap
   sed -i '' 's|href="kubok.html"|href="etap-3.html"|g; s|← Все страницы|← Этап 3|g' "$f"
 done
 
+echo "→ Чемпионат Самары 25/26, 3 этап: Круг Старт…"
+python3 scripts/qualification_analytics.py --stage 22715 \
+  --title "Чемпионат Самары 25/26, 3 этап — Круг Старт" \
+  --no-split --no-bt --no-board --no-compare --tables --summary-bottom --swap-map-tour \
+  --leagues 22819 --no-open -o tournament-7805-start.html
+
+echo "→ Чемпионат Самары 25/26, 3 этап: Круг Про…"
+python3 scripts/qualification_analytics.py --stage 22819 \
+  --title "Чемпионат Самары 25/26, 3 этап — Круг Про" \
+  --no-split --no-bt --no-board --no-compare --tables --summary-bottom --swap-map-tour \
+  --leagues 22715 --no-open -o tournament-7805-pro.html
+
+echo "→ Чемпионат Самары 25/26, 3 этап: плей-офф…"
+python3 scripts/stage3_playoff.py --stages "22821=Плейофф Старт,22823=Плейофф Про" \
+  --title "Чемпионат Самары 25/26, 3 этап — плей-офф" --heading "Плей-офф" \
+  --kicker "Чемпионат Самары 25/26 · 3 этап" \
+  --lead "Две сетки: Плейофф Старт и Плейофф Про. Полуфиналы, матчи за 3-е место и финалы — с сериями и итоговыми счетами." \
+  --back-href "tournament-7805.html" --back-text "← Турнир" \
+  -o tournament-7805-playoff.html --no-open
+
+for f in tournament-7805-start.html tournament-7805-pro.html; do
+  sed -i '' 's|href="kubok.html"|href="tournament-7805.html"|g; s|← Все страницы|← Турнир|g' "$f"
+done
+
 echo "→ сводка по лигам…"
 python3 scripts/leagues_summary.py --no-open
 

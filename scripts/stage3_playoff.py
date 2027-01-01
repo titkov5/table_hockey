@@ -27,11 +27,12 @@ BRACKETS = [
     ("24587", "Первая лига — плей-офф"),
 ]
 
-BACK_LINK = ('<a href="etap-3.html" style="position:fixed;right:16px;bottom:16px;z-index:999;'
-             'background:#1c232d;border:1px solid #2a3442;color:#cfe4ff;'
-             'font:600 12.5px/1 -apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,sans-serif;'
-             'padding:9px 13px;border-radius:999px;text-decoration:none;'
-             'box-shadow:0 6px 18px rgba(0,0,0,.35);opacity:.92">← Этап 3</a>')
+def back_link(href, text):
+    return ('<a href="' + href + '" style="position:fixed;right:16px;bottom:16px;z-index:999;'
+            'background:#1c232d;border:1px solid #2a3442;color:#cfe4ff;'
+            'font:600 12.5px/1 -apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,sans-serif;'
+            'padding:9px 13px;border-radius:999px;text-decoration:none;'
+            'box-shadow:0 6px 18px rgba(0,0,0,.35);opacity:.92">' + text + '</a>')
 
 GAME_RE = re.compile(r"^\d+:\d+")
 
@@ -139,7 +140,11 @@ def series_html(s):
             f'<div class="games">{games or "—"}</div></div>')
 
 
-def build_html(brackets, title, updated):
+def build_html(brackets, title, updated, heading="Плей-офф 3-го этапа",
+               kicker="Чемпионат Куйбышева 26/27 · 3 этап",
+               lead="Три сетки: топ-4 Высшей лиги, нижняя четвёрка Высшей лиги и четвёрка Первой лиги. "
+                    "Полуфиналы, матчи за 3-е место и финалы — с сериями и итоговыми счетами.",
+               back_href="etap-3.html", back_text="← Этап 3"):
     cards = []
     for sid, label, parts, sections in brackets:
         champ, third = bracket_result(sections)
@@ -167,6 +172,7 @@ def build_html(brackets, title, updated):
             f'<div class="chips">{names_html}</div>'
             f'{champ_html}{third_html}'
             f'<div class="rounds">{rounds}</div></section>')
+    sources = " · ".join(f'<a href="{esc(HOST)}{b[0]}/">{esc(b[0])}</a>' for b in brackets)
     return f"""<!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -222,13 +228,12 @@ def build_html(brackets, title, updated):
 <body>
 <div class="wrap">
   <header class="top">
-    <a class="back" href="etap-3.html">← Этап 3</a>
-    <div class="kicker">Чемпионат Куйбышева 26/27 · 3 этап</div>
-    <h1>Плей-офф 3-го этапа</h1>
-    <div class="lead">Три сетки: топ-4 Высшей лиги, нижняя четвёрка Высшей лиги и четвёрка Первой лиги.
-      Полуфиналы, матчи за 3-е место и финалы — с сериями и итоговыми счетами.</div>
+    <a class="back" href="{esc(back_href)}">{esc(back_text)}</a>
+    <div class="kicker">{esc(kicker)}</div>
+    <h1>{esc(heading)}</h1>
+    <div class="lead">{esc(lead)}</div>
     <div class="meta">
-      <span>3 сетки</span><span>по 4 участника</span><span>обновлено {esc(updated)}</span>
+      <span>сеток: {len(brackets)}</span><span>обновлено {esc(updated)}</span>
     </div>
   </header>
   <main>
@@ -241,13 +246,11 @@ def build_html(brackets, title, updated):
     </section>
   </main>
   <footer>
-    Источники: <a href="{esc(HOST)}24585/">24585</a> ·
-    <a href="{esc(HOST)}24586/">24586</a> ·
-    <a href="{esc(HOST)}24587/">24587</a>.
+    Источники: {sources}.
     Страница собрана скриптом <code>scripts/stage3_playoff.py</code>.
   </footer>
 </div>
-{BACK_LINK}
+{back_link(back_href, back_text)}
 </body>
 </html>
 """
@@ -257,6 +260,12 @@ def main():
     ap = argparse.ArgumentParser(description="Плей-офф 3-го этапа: страница с тремя сетками.")
     ap.add_argument("--stages", default=",".join(f"{sid}={label}" for sid, label in BRACKETS))
     ap.add_argument("--title", default="3 этап Чемпионата Куйбышева 26/27 — плей-офф")
+    ap.add_argument("--heading", default="Плей-офф 3-го этапа")
+    ap.add_argument("--kicker", default="Чемпионат Куйбышева 26/27 · 3 этап")
+    ap.add_argument("--lead", default="Три сетки: топ-4 Высшей лиги, нижняя четвёрка Высшей лиги и четвёрка Первой лиги. "
+                                      "Полуфиналы, матчи за 3-е место и финалы — с сериями и итоговыми счетами.")
+    ap.add_argument("--back-href", default="etap-3.html")
+    ap.add_argument("--back-text", default="← Этап 3")
     ap.add_argument("-o", "--out", default="etap3-playoff.html")
     ap.add_argument("--no-open", dest="open_browser", action="store_false")
     ap.set_defaults(open_browser=True)
@@ -277,7 +286,8 @@ def main():
         print(f"  {sid} {label}: участников {len(parts)}, "
               f"раундов {len(sections)}, чемпион {champ['winner'] if champ and champ['winner'] else '—'}")
 
-    html_out = build_html(brackets, args.title, datetime.now().strftime("%d.%m.%Y %H:%M"))
+    html_out = build_html(brackets, args.title, datetime.now().strftime("%d.%m.%Y %H:%M"),
+                          args.heading, args.kicker, args.lead, args.back_href, args.back_text)
     with open(args.out, "w", encoding="utf-8") as f:
         f.write(html_out)
     print(f"Готово: {os.path.abspath(args.out)}")
