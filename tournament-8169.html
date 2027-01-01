@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Volga Challenge Cup’26 — таблицы и аналитика</title>
+<style>
+  :root{
+    --bg:#0e1116;--panel:#161b23;--panel2:#1c232d;--line:#2a3442;
+    --text:#e6edf3;--muted:#8d9bad;--accent:#58a6ff;
+    --gold:#e3b341;--silver:#a9b7c9;--bronze:#c98a5a;
+    --win:#3fb950;--draw:#d29922;--loss:#f85149;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:1100px;margin:0 auto;padding:0 18px}
+  header.top{padding:38px 0 8px}
+  .back{display:inline-block;margin-bottom:12px;color:var(--muted);font-size:12.5px}
+  .kicker{color:var(--accent);font-size:12px;text-transform:uppercase;letter-spacing:1.2px;font-weight:600}
+  h1{margin:8px 0 10px;font-size:30px;line-height:1.2;font-weight:700;letter-spacing:-.2px}
+  .lead{color:var(--muted);font-size:15px;max-width:840px}
+  .meta{color:#71809a;font-size:12.5px;margin-top:12px;display:flex;flex-wrap:wrap;gap:4px 14px}
+  .meta span::before{content:"·";margin-right:14px;color:#3a4657}
+  .meta span:first-child::before{content:none}
+  .badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .badge{font-size:11.5px;padding:4px 9px;border-radius:7px;border:1px solid var(--line);background:var(--panel2);color:#a9b7c9}
+  .badge.done{border-color:rgba(63,185,80,.35);color:#9be3a8;background:rgba(63,185,80,.1)}
+  main{padding:22px 0 36px}
+  .champ{
+    display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+    background:linear-gradient(90deg,rgba(227,179,65,.13),rgba(22,27,35,1));
+    border:1px solid rgba(227,179,65,.35);border-radius:14px;padding:14px 16px;margin-bottom:16px;
+  }
+  .champ .cup{font-size:26px}
+  .champ b{font-size:18px}
+  .champ .sub{color:var(--muted);font-size:12.5px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:15px 16px 17px;margin-bottom:16px}
+  h2{margin:0 0 12px;font-size:15px;font-weight:600;letter-spacing:.2px}
+  h2 .hint{color:var(--muted);font-weight:400;font-size:12.5px;margin-left:8px}
+  .summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+  .sum{background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:12px 14px}
+  .sum .t{color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.4px}
+  .sum .top{margin-top:6px;font-size:14.5px}
+  .sum .top b{font-size:16px}
+  .sum .row{display:flex;justify-content:space-between;gap:10px;color:#b7c5d8;font-size:12.5px;margin-top:3px}
+  .sum .note{color:#71809a;font-size:11.5px;margin-top:7px;line-height:1.4}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+  .card{display:flex;flex-direction:column;gap:9px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:17px 17px 15px;transition:border-color .15s,transform .15s}
+  .card:hover{border-color:rgba(88,166,255,.45);transform:translateY(-2px)}
+  .card .top{display:flex;align-items:flex-start;gap:12px}
+  .card .ico{width:38px;height:38px;border-radius:10px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;font-size:18px;background:rgba(88,166,255,.12);border:1px solid rgba(88,166,255,.25)}
+  .card h3{margin:0;font-size:15.5px;font-weight:650;line-height:1.25}
+  .card .sub{color:var(--muted);font-size:12px;margin-top:3px}
+  .card p{color:#b7c5d8;font-size:13px;line-height:1.5;margin:0}
+  .tags{display:flex;gap:6px;flex-wrap:wrap}
+  .tag{font-size:10.5px;padding:3px 8px;border-radius:6px;border:1px solid var(--line);background:var(--panel2);color:#9fb0c6}
+  .tag.hot{border-color:rgba(227,179,65,.35);color:#f0d38a;background:rgba(227,179,65,.08)}
+  .go{margin-top:auto;padding-top:10px;font-size:13px;font-weight:600;color:var(--accent)}
+  .go span{display:inline-block;transition:transform .15s}
+  .card:hover .go span{transform:translateX(4px)}
+  .chips{display:flex;flex-wrap:wrap;gap:7px}
+  .pchip{font-size:12.5px;padding:4px 9px;border-radius:7px;background:rgba(88,166,255,.09);border:1px solid rgba(88,166,255,.2);color:#cfe4ff}
+  .notes{margin:0;padding-left:18px;color:#b7c5d8;font-size:13.5px;line-height:1.65}
+  .notes li{margin:4px 0}
+  .notes b{color:#e6edf3}
+  footer{color:#5d6b7d;font-size:12px;line-height:1.7;padding:12px 0 40px;border-top:1px solid var(--line);margin-top:8px}
+  @media (max-width:640px){header.top{padding-top:28px}h1{font-size:23px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="back" href="index.html">← Все турниры</a>
+    <div class="kicker">Volga Challenge Cup’26 · 1 этап Вятско-Камской Лиги</div>
+    <h1>Volga Challenge Cup’26</h1>
+    <div class="lead">1 этап Вятско-Камской Лиги. Турнир завершён: квалификация в трёх группах, Высшая и Первая лиги, плей-офф в каждой лиге.</div>
+    <div class="meta">
+      <span>6 сентября 2026, 10:00</span>
+      <span>Самара, ЦСК ВВС (Стара-Загора)</span>
+      <span>23 участника</span>
+    </div>
+    <div class="badges">
+      <span class="badge done">завершён</span>
+      <span class="badge">198 матчей + плей-офф</span>
+      <span class="badge">6 страниц</span>
+    </div>
+  </header>
+
+  <main>
+    <div class="champ">
+      <div class="cup">🏆</div>
+      <div>
+        <div class="sub">Победитель этапа · Плейофф Вышка</div>
+        <b>Роман Аганичев</b>
+      </div>
+      <div class="sub" style="margin-left:auto">финал 3:1 · Александр Косырев</div>
+    </div>
+
+    <section class="panel">
+      <h2>Страницы турнира</h2>
+      <div class="grid">
+        <a class="card" href="tournament-8169-qual-g1.html">
+          <div class="top">
+            <div class="ico">📊</div>
+            <div>
+              <h3>Квалификация · группа 1</h3>
+              <div class="sub">7 игроков · 7 туров · чемпион Александр Косырев</div>
+            </div>
+          </div>
+          <div class="tags"><span class="tag hot">группа 1</span><span class="tag">гонка по турам</span></div>
+          <div class="go">Открыть аналитику <span>→</span></div>
+        </a>
+        <a class="card" href="tournament-8169-qual-g2.html">
+          <div class="top">
+            <div class="ico">📊</div>
+            <div>
+              <h3>Квалификация · группа 2</h3>
+              <div class="sub">8 игроков · 7 туров · чемпион Роман Аганичев</div>
+            </div>
+          </div>
+          <div class="tags"><span class="tag hot">группа 2</span><span class="tag">гонка по турам</span></div>
+          <div class="go">Открыть аналитику <span>→</span></div>
+        </a>
+        <a class="card" href="tournament-8169-qual-g3.html">
+          <div class="top">
+            <div class="ico">📊</div>
+            <div>
+              <h3>Квалификация · группа 3</h3>
+              <div class="sub">8 игроков · 7 туров · чемпион Станислав Бородавкин</div>
+            </div>
+          </div>
+          <div class="tags"><span class="tag hot">группа 3</span><span class="tag">гонка по турам</span></div>
+          <div class="go">Открыть аналитику <span>→</span></div>
+        </a>
+        <a class="card" href="tournament-8169-vyshaya.html">
+          <div class="top">
+            <div class="ico">🥇</div>
+            <div>
+              <h3>Высшая лига</h3>
+              <div class="sub">12 игроков · 11 туров · чемпион Роман Аганичев</div>
+            </div>
+          </div>
+          <div class="tags"><span class="tag hot">1 круг</span><span class="tag">гонка по турам</span></div>
+          <div class="go">Открыть аналитику <span>→</span></div>
+        </a>
+        <a class="card" href="tournament-8169-pervaya.html">
+          <div class="top">
+            <div class="ico">🥈</div>
+            <div>
+              <h3>Первая лига</h3>
+              <div class="sub">11 игроков · 11 туров · чемпион Сергей Марочкин</div>
+            </div>
+          </div>
+          <div class="tags"><span class="tag hot">1 круг</span><span class="tag">гонка по турам</span></div>
+          <div class="go">Открыть аналитику <span>→</span></div>
+        </a>
+        <a class="card" href="tournament-8169-playoff.html">
+          <div class="top">
+            <div class="ico">🏒</div>
+            <div>
+              <h3>Плей-офф</h3>
+              <div class="sub">2 сетки · Высшая: Роман Аганичев · Первая: Сергей Марочкин</div>
+            </div>
+          </div>
+          <div class="tags"><span class="tag hot">сетки</span><span class="tag">серии</span></div>
+          <div class="go">Открыть плей-офф <span>→</span></div>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Источники: <a href="https://th.sportscorpion.com/rus/tournament/stage/23897/">Квалификация 23897</a> · <a href="https://th.sportscorpion.com/rus/tournament/stage/23899/">Высшая лига 23899</a> · <a href="https://th.sportscorpion.com/rus/tournament/stage/23900/">Первая лига 23900</a> · <a href="https://th.sportscorpion.com/rus/tournament/stage/23904/">Плейофф Вышка 23904</a> · <a href="https://th.sportscorpion.com/rus/tournament/stage/23905/">Плей-офф Первая 23905</a>. Страницы собраны скриптами турнирной аналитики.
+  </footer>
+</div>
+</body>
+</html>

@@ -32,6 +32,27 @@
 | `tournament-7915.html` | «5 этап Чемпионата Самары 25/26» — хаб турнира |
 | `tournament-7915-round.html` | аналитика Круга (8 игроков) |
 | `tournament-7915-playoff.html` | плей-офф турнира (3 сетки) |
+| `tournament-7879.html` | «Чемпионат Самары 25/26, 4 этап» — хаб турнира |
+| `tournament-7879-start.html` | аналитика дивизиона «Старт» |
+| `tournament-7879-pro.html` | аналитика дивизиона «Про» |
+| `tournament-7879-playoff.html` | плей-офф турнира (4 сетки) |
+| `tournament-8169.html` | «Volga Challenge Cup’26» — хаб турнира |
+| `tournament-8169-qual-g1.html` | аналитика квалификации, группа 1 |
+| `tournament-8169-qual-g2.html` | аналитика квалификации, группа 2 |
+| `tournament-8169-qual-g3.html` | аналитика квалификации, группа 3 |
+| `tournament-8169-vyshaya.html` | аналитика Высшей лиги |
+| `tournament-8169-pervaya.html` | аналитика Первой лиги |
+| `tournament-8169-playoff.html` | плей-офф турнира (2 сетки) |
+| `tournament-8273.html` | «1 этап Чемпионата Самары 26/27» — хаб турнира |
+| `tournament-8273-qual.html` | аналитика квалификации |
+| `tournament-8273-vyshaya.html` | аналитика Высшей лиги |
+| `tournament-8273-pervaya.html` | аналитика Первой лиги |
+| `tournament-8273-playoff.html` | плей-офф турнира (3 сетки) |
+| `tournament-8327.html` | «2 этап Чемпионата Самары 26/27» — хаб турнира |
+| `tournament-8327-krug.html` | аналитика Круга |
+| `tournament-8327-vyshaya.html` | аналитика Высшей |
+| `tournament-8327-pervaya.html` | аналитика Первой |
+| `tournament-8327-playoff.html` | плей-офф турнира (2 сетки) |
 | `alt-schedule-24444.html` | альтернативное расписание столов квалификации (+ CSV, PDF) |
 
 ## Как это устроено

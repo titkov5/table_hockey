@@ -89,10 +89,42 @@ def load_qualification(args):
     table_info = None
     matches_info = None
 
+    group_sel = getattr(args, "group", None)
+
+    def pick_table_group(groups):
+        if not groups:
+            return None
+        if not group_sel:
+            return groups[0]
+        sel = str(group_sel).strip()
+        if sel.isdigit():
+            idx = int(sel) - 1
+            if 0 <= idx < len(groups):
+                return groups[idx]
+        for item in groups:
+            if sel.lower() in (item[0] or "").lower():
+                return item
+        return groups[0]
+
+    def pick_match_group(groups):
+        if not groups:
+            return None
+        if not group_sel:
+            return groups[0]
+        sel = str(group_sel).strip()
+        if sel.isdigit():
+            idx = int(sel) - 1
+            if 0 <= idx < len(groups):
+                return groups[idx]
+        for item in groups:
+            if sel.lower() in (item.get("name") or "").lower():
+                return item
+        return groups[0]
+
     if table_raw:
         groups = st.split_groups(table_raw)
         if groups:
-            gname, block = groups[0]
+            gname, block = pick_table_group(groups)
             g = st.parse_block(block, gname)
             table_info = {
                 "players": g["players"],
@@ -108,7 +140,7 @@ def load_qualification(args):
     if matches_raw:
         mtitle, groups = sr.parse_matches_page(matches_raw)
         if groups:
-            g = groups[0]
+            g = pick_match_group(groups)
             mm = [{"tour": m["tour"], "p1": m["p1"], "p2": m["p2"],
                    "g1": m["g1"], "g2": m["g2"]}
                   for m in g["matches"] if m["g1"] is not None]
@@ -1117,6 +1149,7 @@ def main():
     ap.add_argument("--title", help="заголовок страницы")
     ap.add_argument("--top", type=int, default=8, help="сколько верхних мест идёт в Высшую лигу")
     ap.add_argument("--leagues", default="24445,24446", help="этапы для сравнения, через запятую")
+    ap.add_argument("--group", help="группа этапа: номер (1,2,…) или часть названия")
     ap.add_argument("--no-split", action="store_true",
                     help="не показывать разделение на лиги (для страниц самих лиг)")
     ap.add_argument("--no-bt", action="store_true", help="не показывать рейтинг силы")

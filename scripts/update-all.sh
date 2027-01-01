@@ -122,6 +122,52 @@ python3 scripts/stage3_playoff.py \
 
 sed -i '' 's|href="kubok.html"|href="tournament-7915.html"|g; s|← Все страницы|← Турнир|g' tournament-7915-round.html
 
+# ---- турниры 7879, 8169, 8273, 8327 ----
+gen7800() { python3 scripts/qualification_analytics.py "$@" --no-split --no-bt --no-board --no-compare --tables --summary-bottom --swap-map-tour --no-open; }
+
+echo "→ Чемпионат Самары 25/26, 4 этап (7879)…"
+gen7800 --stage 23016 --title "Чемпионат Самары 25/26, 4 этап — Старт" --leagues 23018 -o tournament-7879-start.html
+gen7800 --stage 23018 --title "Чемпионат Самары 25/26, 4 этап — Про" --leagues 23016 -o tournament-7879-pro.html
+python3 scripts/stage3_playoff.py --stages "23023=Старт — верхний плей-офф,23024=Старт — 5-6 место,23025=Про — верхний плей-офф,23026=Про — 5-6 место" \
+  --title "Чемпионат Самары 25/26, 4 этап — плей-офф" --heading "Плей-офф" --kicker "Чемпионат Самары 25/26 · 4 этап" \
+  --lead "Четыре сетки: верхние плей-офф и матчи за 5-6 место в дивизионах Старт и Про. Полуфиналы, матчи за 3-е место и финалы — с сериями и итоговыми счетами." \
+  --back-href "tournament-7879.html" --back-text "← Турнир" -o tournament-7879-playoff.html --no-open
+
+echo "→ Volga Challenge Cup’26 (8169)…"
+gen7800 --stage 23897 --group 1 --title "Volga Challenge Cup’26 — Квалификация, группа 1" --leagues 23899 -o tournament-8169-qual-g1.html
+gen7800 --stage 23897 --group 2 --title "Volga Challenge Cup’26 — Квалификация, группа 2" --leagues 23899 -o tournament-8169-qual-g2.html
+gen7800 --stage 23897 --group 3 --title "Volga Challenge Cup’26 — Квалификация, группа 3" --leagues 23899 -o tournament-8169-qual-g3.html
+gen7800 --stage 23899 --title "Volga Challenge Cup’26 — Высшая лига" --leagues 23900 -o tournament-8169-vyshaya.html
+gen7800 --stage 23900 --title "Volga Challenge Cup’26 — Первая лига" --leagues 23899 -o tournament-8169-pervaya.html
+python3 scripts/stage3_playoff.py --stages "23904=Плейофф Вышка,23905=Плей-офф Первая" \
+  --title "Volga Challenge Cup’26 — плей-офф" --heading "Плей-офф" --kicker "Volga Challenge Cup’26 · 1 этап Вятско-Камской Лиги" \
+  --lead "Две сетки: плей-офф Высшей и Первой лиги. Четвертьфиналы, полуфиналы, матчи за 3-е место и финалы — с сериями и итоговыми счетами." \
+  --back-href "tournament-8169.html" --back-text "← Турнир" -o tournament-8169-playoff.html --no-open
+
+echo "→ 1 этап Чемпионата Самары 26/27 (8273)…"
+gen7800 --stage 24055 --title "1 этап Чемпионата Самары 26/27 — Квалификация" --leagues 24061 -o tournament-8273-qual.html
+gen7800 --stage 24060 --title "1 этап Чемпионата Самары 26/27 — Первая лига" --leagues 24061 -o tournament-8273-pervaya.html
+gen7800 --stage 24061 --title "1 этап Чемпионата Самары 26/27 — Высшая лига" --leagues 24060 -o tournament-8273-vyshaya.html
+python3 scripts/stage3_playoff.py --stages "24068=Плей-офф Первая,24069=Вышка верхний плей-офф,24070=Нижний плей-офф вышка" \
+  --title "1 этап Чемпионата Самары 26/27 — плей-офф" --heading "Плей-офф" --kicker "Чемпионат Самары 26/27 · 1 этап" \
+  --lead "Три сетки: плей-офф Первой лиги, верхний и нижний плей-офф Высшей лиги. Полуфиналы, матчи за 3-е место и финалы — с сериями и итоговыми счетами." \
+  --back-href "tournament-8273.html" --back-text "← Турнир" -o tournament-8273-playoff.html --no-open
+
+echo "→ 2 этап Чемпионата Самары 26/27 (8327)…"
+gen7800 --stage 24248 --title "2 этап Чемпионата Самары 26/27 — Круг" --leagues 24252 -o tournament-8327-krug.html
+gen7800 --stage 24252 --title "2 этап Чемпионата Самары 26/27 — Высшая" --leagues 24253 -o tournament-8327-vyshaya.html
+gen7800 --stage 24253 --title "2 этап Чемпионата Самары 26/27 — Первая" --leagues 24252 -o tournament-8327-pervaya.html
+python3 scripts/stage3_playoff.py --stages "24254=Плейофф Первая,24250=Плейофф большой" \
+  --title "2 этап Чемпионата Самары 26/27 — плей-офф" --heading "Плей-офф" --kicker "Чемпионат Самары 26/27 · 2 этап" \
+  --lead "Две сетки: плей-офф Первой лиги и большой плей-офф Высшей лиги. Полуфиналы, матчи за 3-е место и финалы — с сериями и итоговыми счетами." \
+  --back-href "tournament-8327.html" --back-text "← Турнир" -o tournament-8327-playoff.html --no-open
+
+for tid in 7879 8169 8273 8327; do
+  for f in tournament-$tid-*.html; do
+    case "$f" in *playoff*) ;; *) sed -i '' "s|href=\"kubok.html\"|href=\"tournament-$tid.html\"|g; s|← Все страницы|← Турнир|g" "$f";; esac
+  done
+done
+
 echo "→ сводка по лигам…"
 python3 scripts/leagues_summary.py --no-open
 
